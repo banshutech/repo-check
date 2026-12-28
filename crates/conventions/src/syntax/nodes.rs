@@ -1,5 +1,5 @@
 use syn::visit::{self, Visit};
-use syn::{Attribute, File, Macro};
+use syn::{Attribute, File, ItemEnum, ItemForeignMod, ItemStruct, ItemUnion, Macro};
 
 macro_rules! define_nodes {
     ($($field:ident: $visit:ident($node:ty);)*) => {
@@ -23,7 +23,11 @@ macro_rules! define_nodes {
 }
 
 define_nodes! {
+    enums: visit_item_enum(ItemEnum);
+    extern_blocks: visit_item_foreign_mod(ItemForeignMod);
     macro_calls: visit_macro(Macro);
+    structs: visit_item_struct(ItemStruct);
+    unions: visit_item_union(ItemUnion);
 }
 
 impl<'ast> Nodes<'ast> {

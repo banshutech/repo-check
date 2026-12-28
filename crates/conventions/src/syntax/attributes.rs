@@ -2,7 +2,7 @@ use super::rust_path;
 use proc_macro2::{Span, TokenStream, TokenTree};
 use syn::parse::ParseStream;
 use syn::punctuated::Punctuated;
-use syn::{Attribute, Meta, Token};
+use syn::{Attribute, Meta, Path, Token};
 
 pub struct TokenAttribute {
     pub span: Span,
@@ -72,4 +72,46 @@ pub fn contains(attributes: &[Attribute], name: &str) -> bool {
     expand(attributes)
         .iter()
         .any(|meta| rust_path::path_is(meta.path(), name))
+}
+
+pub fn derived_traits(attributes: &[Attribute]) -> Vec<Path> {
+    let mut found = Vec::new();
+    for meta in expand(attributes) {
+        if let Meta::List(list) = meta
+            && rust_path::path_is(&list.path, "derive")
+        {
+            let paths = list.parse_args_with(Punctuated::<Path, Token![,]>::parse_terminated);
+            found.extend(paths.into_iter().flatten());
+        }
+    }
+    found
+}
+
+pub fn derives_any(attributes: &[Attribute], wanted: &[&str]) -> bool {
+    let derives = derived_traits(attributes);
+    let is_derived = |name: &&str| {
+        derives
+            .iter()
+            .any(|path| rust_path::last_name_is(path, name))
+    };
+    wanted.iter().any(is_derived)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use syn::ItemStruct;
+
+    fn attributes(text: &str) -> Vec<Attribute> {
+        let item: ItemStruct = syn::parse_str(text).expect("the text is a struct");
+        item.attrs
+    }
+
+    #[test]
+    fn conditions_do_not_hide_an_attribute() {
+        let attributes =
+            attributes("#[cfg_attr(a, cfg_attr(b, must_use), derive(x::Y))] struct S;");
+        assert!(contains(&attributes, "must_use") && !contains(&attributes, "cfg_attr"));
+        assert!(derives_any(&attributes, &["X", "Y"]) && !derives_any(&attributes, &["x"]));
+    }
 }

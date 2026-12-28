@@ -1,4 +1,5 @@
 pub mod code_before_main;
+pub mod comment;
 pub mod disabled_code;
 pub mod ignored_test;
 pub mod invisible_character;

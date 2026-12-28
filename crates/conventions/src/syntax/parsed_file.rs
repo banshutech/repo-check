@@ -4,11 +4,13 @@ use crate::violation::Violation;
 use proc_macro2::{LineColumn, Span, TokenStream};
 use repository::{LineNumber, TextFile};
 use std::path::Path;
+use syn::File;
 
 pub struct ParsedFile<'ast> {
     pub path: &'ast Path,
     pub text: &'ast str,
     pub tokens: &'ast TokenStream,
+    pub ast: &'ast File,
     pub nodes: Nodes<'ast>,
     pub expanded_attributes: &'ast [ExpandedAttribute],
 }
@@ -20,8 +22,14 @@ impl<'ast> ParsedFile<'ast> {
             text: &file.text,
             tokens: &tree.tokens,
             expanded_attributes: &tree.expanded_attributes,
+            ast: &tree.file,
             nodes: Nodes::collect_from(&tree.file),
         }
+    }
+
+    pub fn text_without_shebang(&self) -> &str {
+        let shebang = self.ast.shebang.as_deref().unwrap_or_default();
+        self.text.strip_prefix(shebang).unwrap_or(self.text)
     }
 
     pub fn violation_at(&self, span: Span, message: &str) -> Violation {

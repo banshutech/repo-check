@@ -10,3 +10,4 @@ mod parsed_file;
 pub mod rust_path;
 mod syntax_tree;
 pub mod tokens;
+mod type_definition;
