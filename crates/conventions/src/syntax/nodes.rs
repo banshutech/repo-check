@@ -1,6 +1,7 @@
 use syn::visit::{self, Visit};
 use syn::{
-    Attribute, Block, File, ItemEnum, ItemForeignMod, ItemStruct, ItemUnion, ItemUse, Macro,
+    Attribute, Block, File, ItemEnum, ItemForeignMod, ItemMod, ItemStruct, ItemUnion, ItemUse,
+    Macro, Path,
 };
 
 macro_rules! define_nodes {
@@ -29,6 +30,8 @@ define_nodes! {
     enums: visit_item_enum(ItemEnum);
     extern_blocks: visit_item_foreign_mod(ItemForeignMod);
     macro_calls: visit_macro(Macro);
+    modules: visit_item_mod(ItemMod);
+    paths: visit_path(Path);
     structs: visit_item_struct(ItemStruct);
     unions: visit_item_union(ItemUnion);
     uses: visit_item_use(ItemUse);

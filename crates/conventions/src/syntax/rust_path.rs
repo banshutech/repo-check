@@ -37,6 +37,10 @@ impl RustPath {
     pub fn is(&self, path: &str) -> bool {
         self.names.iter().eq(path.split("::"))
     }
+
+    pub fn is_in_this_crate(&self) -> bool {
+        matches!(self.root(), "crate" | "self" | "super" | "Self")
+    }
 }
 
 pub fn path_is(path: &Path, name: &str) -> bool {
