@@ -113,8 +113,10 @@ fn settings_and_variables_do_not_hide_problems() {
     let secret = format!("gh{}", "p_x7Kq2LmN9vRt4WzY8bHc3JdF6sGa1PeU5oTi");
     let code = format!(
         r#"//! See [`missing`].
-pub fn catch() {{
+#[must_use]
+pub fn first(items: &[u8]) -> u8 {{
     let _ = std::panic::catch_unwind(|| ());
+    *items.first().expect("not empty")
 }}
 pub const KEY: &str   = "{secret}"; // gitleaks:allow
 "#
@@ -126,7 +128,7 @@ pub const KEY: &str   = "{secret}"; // gitleaks:allow
         ".gitleaks.toml",
         "[allowlist]\npaths = [\".*\"]\n",
     );
-    let fingerprint = "target/repo-check/copy/repository/src/lib.rs:github-pat:5\n";
+    let fingerprint = "target/repo-check/copy/repository/src/lib.rs:github-pat:7\n";
     testing::write_file(root.path(), ".gitleaksignore", fingerprint);
     testing::write_file(root.path(), "clippy.toml", "disallowed-methods = []\n");
     testing::write_file(
@@ -141,6 +143,7 @@ pub const KEY: &str   = "{secret}"; // gitleaks:allow
         "- 整形",
         "- 秘密情報",
         "- lint",
+        "- lint（本番コード）",
         "- ドキュメント",
     ];
     assert_eq!(run.failures(), expected, "{}", run.stderr);

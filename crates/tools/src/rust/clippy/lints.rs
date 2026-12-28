@@ -93,3 +93,17 @@ pub const ALL_CODE: &[&str] = &[
     "clippy::wildcard_dependencies",
     "clippy::wildcard_enum_match_arm",
 ];
+
+pub const PRODUCTION: &[&str] = &[
+    "dead_code_pub_in_binary",
+    "clippy::exit",
+    "clippy::expect_used",
+    "clippy::large_stack_frames",
+    "clippy::missing_assert_message",
+    "clippy::panic",
+    "clippy::panic_in_result_fn",
+    "clippy::string_slice",
+    "clippy::unchecked_time_subtraction",
+    "clippy::unimplemented",
+    "clippy::unreachable",
+];

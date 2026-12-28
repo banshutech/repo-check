@@ -17,6 +17,10 @@ impl<'text> Dependency<'text> {
         toml_values::is_inherited(self.value)
     }
 
+    pub(crate) fn is_optional(&self) -> bool {
+        self.value.get("optional").and_then(Value::as_bool) == Some(true)
+    }
+
     pub fn version(&self) -> Option<&'text str> {
         let version = self.value.get("version").unwrap_or(self.value);
         version.as_str()
