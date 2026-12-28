@@ -62,4 +62,36 @@ mod tests {
         assert_eq!(programs("src/lib.rs"), ["cargo"]);
         assert_eq!(programs("a/Cargo.toml"), ["cargo"]);
     }
+
+    #[test]
+    fn the_required_tools_are_known() {
+        let files = r#"
+            # file: Cargo.toml
+            [package]
+            name = "a"
+            # file: .github/workflows/ci.yml
+            # file: pyproject.toml
+            # file: a.py
+        "#;
+        let checks = list_checks(&sample_repository::parse(files));
+        let tools = checks.iter().flat_map(|check| &check.required_tools);
+        let mut names: Vec<&str> = tools.map(|tool| tool.name.as_str()).collect();
+        names.sort_unstable();
+        names.dedup();
+        let expected = [
+            "actionlint",
+            "basedpyright（pyproject.toml の依存）",
+            "cargo",
+            "cargo-deny",
+            "cargo-machete",
+            "clippy",
+            "gitleaks",
+            "pytest（pyproject.toml の依存）",
+            "ruff（pyproject.toml の依存）",
+            "rustfmt",
+            "shellcheck",
+            "uv",
+        ];
+        assert_eq!(names, expected);
+    }
 }

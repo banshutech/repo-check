@@ -1,6 +1,7 @@
 use crate::definition::check::Check;
 use crate::definition::dir_in_repository::DirInRepository;
 use crate::definition::generated_file::GeneratedFile;
+use crate::definition::required_tool::RequiredTool;
 use crate::definition::scratch_dir;
 use repository::Repository;
 use std::path::Path;
@@ -17,7 +18,9 @@ pub fn check(repository: &Repository) -> Option<Check> {
     let command = format!("actionlint -config-file {settings} -pyflakes= -ignore");
     let name = "GitHub Actions のワークフロー";
     let check = Check::new(name, &DirInRepository::root(), &command);
-    Some(check.with_argument(UNKNOWN_RUNNER.to_owned()))
+    let check = check.with_argument(UNKNOWN_RUNNER.to_owned());
+    let shellcheck = RequiredTool::new("shellcheck", "shellcheck --version");
+    Some(check.with_required_tool(shellcheck))
 }
 
 pub fn is_workflow(path: &Path) -> bool {

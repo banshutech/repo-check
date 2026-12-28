@@ -1,4 +1,5 @@
 pub use error::Error;
+pub use runner::missing_tools::require_tools;
 pub use runner::run_checks::run_checks;
 
 mod definition;

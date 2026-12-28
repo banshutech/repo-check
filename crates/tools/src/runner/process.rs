@@ -18,7 +18,7 @@ pub fn run(check: &Check, root: &Path) -> Result<Outcome, Error> {
         program: check.program.clone(),
         source,
     };
-    let mut command = build_command(check, root);
+    let mut command = build_command(&check.program, check, root);
     command.args(&check.arguments).args(&check.lint_arguments);
     match check.success_condition {
         SuccessCondition::ExitCodes(successes) => {
@@ -37,8 +37,8 @@ pub fn run(check: &Check, root: &Path) -> Result<Outcome, Error> {
     }
 }
 
-fn build_command(check: &Check, root: &Path) -> Command {
-    let mut command = Command::new(&check.program);
+pub fn build_command(program: &str, check: &Check, root: &Path) -> Command {
+    let mut command = Command::new(program);
     command.current_dir(root.join(check.dir.as_path()));
     for (name, _) in env::vars_os() {
         if is_ignored(&name.to_string_lossy()) {

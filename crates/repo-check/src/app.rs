@@ -34,6 +34,7 @@ fn run_all_checks() -> anyhow::Result<Vec<String>> {
     let root = Path::new(".");
     require_root(root)?;
     let repository = Repository::read(root)?;
+    tools::require_tools(root, &repository)?;
     let mut failures = check_conventions(&repository)?;
     failures.extend(tools::run_checks(root, &repository)?);
     Ok(failures)
