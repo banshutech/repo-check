@@ -46,10 +46,11 @@
 <tr><td><a href="#borrowed-io"><code>borrowed-io</code></a></td><td><code>R: Read</code> や <code>impl Write</code> の引数は、<code>&amp;mut</code> ではなく値で受け取る。<code>R: Read + Clone</code> のように、<code>&amp;mut R</code> にはないトレイトも必要なときは除く。再帰する関数は、値で受け取れないので <code>&amp;mut dyn Write</code> を使う。</td><td><a href="https://rust-lang.github.io/api-guidelines/interoperability.html#c-rw-value">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#hidden-clone"><code>hidden-clone</code></a></td><td>最初の文で引数を複製する関数と、引数の複製を代入するだけの <code>set_〜</code> は、参照ではなく値を受け取る。複製した後も元の引数を使う関数は除く。</td><td><a href="https://rust-lang.github.io/api-guidelines/flexibility.html#c-caller-control">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#free-constructor"><code>free-constructor</code></a></td><td>同じファイルにある型を返す <code>new</code>、<code>new_〜</code>、<code>try_new</code>、<code>try_new_〜</code> は、型の <code>impl</code> の中に書く。テストコードは除く。</td><td><a href="https://rust-lang.github.io/api-guidelines/predictability.html#c-ctor">Rust API Guidelines</a></td></tr>
-<tr><th rowspan="10">型</th><td><a href="#unnamed-field"><code>unnamed-field</code></a></td><td>2つ以上の値をまとめるときは、タプルにせず、名前付きのフィールドを持つ構造体にする。構造体、enum のバリアント、型エイリアスが対象。<code>PhantomData</code> は値に数えない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#prefer-named-fields">Google Rust Style Guide</a></td></tr>
+<tr><th rowspan="11">型</th><td><a href="#unnamed-field"><code>unnamed-field</code></a></td><td>2つ以上の値をまとめるときは、タプルにせず、名前付きのフィールドを持つ構造体にする。構造体、enum のバリアント、型エイリアスが対象。<code>PhantomData</code> は値に数えない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#prefer-named-fields">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#manual-derive"><code>manual-derive</code></a></td><td>derive と同じ内容の <code>impl</code> を、手で書かない。構造体のフィールドを順に処理するだけの <code>Clone</code>、<code>Debug</code>、<code>Hash</code>、<code>Ord</code>、<code>PartialEq</code> と、中身が空の <code>Copy</code>、<code>Eq</code> が対象。型引数のある型は除く。<code>Eq</code> は、フィールドが浮動小数点数以外のプリミティブ型だけのときに限る。</td><td><a href="https://google.github.io/styleguide/rustguide.html#derive">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#missing-standard-trait"><code>missing-standard-trait</code></a></td><td>型を作る関数 <code>new</code>（引数なし）、<code>from</code>、<code>from_str</code>、<code>try_from</code> を定義するなら、対応する標準トレイト（<code>Default</code>、<code>From</code>、<code>FromStr</code>、<code>TryFrom</code>）も実装する。Clippy が調べない非公開の型も対象にする。引数に <code>'text</code> のようなライフタイムを付けた <code>from_str</code> は除く。</td><td><a href="https://google.github.io/styleguide/rustguide.html#known-traits">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#missing-must-use"><code>missing-must-use</code></a></td><td>イテレータ、Future、Stream の型には、<code>#[must_use]</code> を付ける。使われるまで何も起きず、使い忘れに気づけないため。<code>Drop</code> を実装する型は除く。</td><td><a href="https://google.github.io/styleguide/rustguide.html#must-use-on-types">Google Rust Style Guide</a></td></tr>
+<tr><td><a href="#method-on-smart-pointer"><code>method-on-smart-pointer</code></a></td><td>スマートポインタ（<code>Deref</code> で、型引数で受け取った型を指す型）には、<code>self</code> のメソッドを定義しない。非公開のメソッドも同じ。中身の型のメソッドを隠してしまうため。</td><td><a href="https://rust-lang.github.io/api-guidelines/predictability.html#c-smart-ptr">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#needless-bound"><code>needless-bound</code></a></td><td><code>Clone</code>、<code>Debug</code>、<code>Display</code> などのトレイトの境界は、型の定義ではなく、必要な <code>impl</code> に書く。<code>Drop</code> を実装する型と、<code>Vec</code> や <code>Option</code> のような標準の型以外に渡す型引数は除く。</td><td><a href="https://rust-lang.github.io/api-guidelines/future-proofing.html#c-struct-bounds">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#try-into-impl"><code>try-into-impl</code></a></td><td><code>TryInto</code> ではなく <code>TryFrom</code> を実装する。<code>Into</code> は、Clippy の <code>from_over_into</code> が検査する。</td><td><a href="https://rust-lang.github.io/api-guidelines/interoperability.html#c-conv-traits">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#assert-in-drop"><code>assert-in-drop</code></a></td><td><code>drop</code> の中で <code>assert!</code> や <code>debug_assert!</code> などを使わない。パニックが重なると、プログラムが強制終了するため。<code>const</code> ブロックの中と、テストコードは除く。</td><td><a href="https://rust-lang.github.io/api-guidelines/dependability.html#c-dtor-fail">Rust API Guidelines</a></td></tr>
@@ -1059,6 +1060,60 @@ impl Iterator for Countdown {
     fn next(&mut self) -> Option<u8> {
         self.0 = self.0.checked_sub(1)?;
         Some(self.0)
+    }
+}
+```
+
+### method-on-smart-pointer
+
+スマートポインタ（`Deref` で、型引数で受け取った型を指す型）には、`self` のメソッドを定義しない。非公開のメソッドも同じ。中身の型のメソッドを隠してしまうため。
+
+悪い例:
+
+```rust
+use std::ops::Deref;
+
+pub struct Shared<T> {
+    value: Box<T>,
+    count: usize,
+}
+
+impl<T> Deref for Shared<T> {
+    type Target = T;
+
+    fn deref(&self) -> &T {
+        &self.value
+    }
+}
+
+impl<T> Shared<T> {
+    pub fn count(&self) -> usize {
+        self.count
+    }
+}
+```
+
+良い例:
+
+```rust
+use std::ops::Deref;
+
+pub struct Shared<T> {
+    value: Box<T>,
+    count: usize,
+}
+
+impl<T> Deref for Shared<T> {
+    type Target = T;
+
+    fn deref(&self) -> &T {
+        &self.value
+    }
+}
+
+impl<T> Shared<T> {
+    pub fn count(this: &Self) -> usize {
+        this.count
     }
 }
 ```
