@@ -39,7 +39,8 @@
 <tr><td><a href="#one-letter-word"><code>one-letter-word</code></a></td><td>名前に英字1文字の単語を入れない。最後の単語は1文字でもよく、末尾の <code>_mut</code> は単語に数えない。冠詞の <code>a</code> は使える。</td><td><a href="https://rust-lang.github.io/api-guidelines/naming.html#c-case">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#misnamed-iterator-type"><code>misnamed-iterator-type</code></a></td><td>公開するイテレータの型の名前は、それを返す公開メソッドの名前で終わらせる。<code>iter()</code> が返す型なら、<code>Iter</code> や <code>NodeIter</code> にする。<code>WalkBuilder</code> の <code>build()</code> のように、ビルダーが作るものは除く。</td><td><a href="https://rust-lang.github.io/api-guidelines/naming.html#c-iter-ty">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#misspelled-keyword"><code>misspelled-keyword</code></a></td><td>予約語を名前に使いたいときは、<code>krate</code>、<code>konst</code>、<code>strukt</code>、<code>typ</code> のように綴りを崩さず、<code>crate_</code> のように末尾に <code>_</code> を付ける。<code>r#type</code> のようにも書ける。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/advice.html#names">Rust Style Guide</a></td></tr>
-<tr><th rowspan="1">関数</th><td><a href="#borrowed-container"><code>borrowed-container</code></a></td><td><code>&amp;OsString</code> や <code>Option&lt;&amp;String&gt;</code> のようなコンテナへの参照ではなく、<code>&amp;OsStr</code> や <code>Option&lt;&amp;str&gt;</code> のように中身への参照を受け取る。<code>&amp;String</code>、<code>&amp;Vec&lt;T&gt;</code>、<code>&amp;PathBuf</code> は Clippy が検査する。</td><td><a href="https://google.github.io/styleguide/rustguide.html#flexible-references">Google Rust Style Guide</a></td></tr>
+<tr><th rowspan="2">関数</th><td><a href="#borrowed-container"><code>borrowed-container</code></a></td><td><code>&amp;OsString</code> や <code>Option&lt;&amp;String&gt;</code> のようなコンテナへの参照ではなく、<code>&amp;OsStr</code> や <code>Option&lt;&amp;str&gt;</code> のように中身への参照を受け取る。<code>&amp;String</code>、<code>&amp;Vec&lt;T&gt;</code>、<code>&amp;PathBuf</code> は Clippy が検査する。</td><td><a href="https://google.github.io/styleguide/rustguide.html#flexible-references">Google Rust Style Guide</a></td></tr>
+<tr><td><a href="#borrowed-io"><code>borrowed-io</code></a></td><td><code>R: Read</code> や <code>impl Write</code> の引数は、<code>&amp;mut</code> ではなく値で受け取る。<code>R: Read + Clone</code> のように、<code>&amp;mut R</code> にはないトレイトも必要なときは除く。再帰する関数は、値で受け取れないので <code>&amp;mut dyn Write</code> を使う。</td><td><a href="https://rust-lang.github.io/api-guidelines/interoperability.html#c-rw-value">Rust API Guidelines</a></td></tr>
 </table>
 
 例の中の `// file:` と `# file:` は、ファイルの区切りを表す。
@@ -719,4 +720,30 @@ pub fn greet(name: Option<&String>) {}
 
 ```rust
 pub fn greet(name: Option<&str>) {}
+```
+
+### borrowed-io
+
+`R: Read` や `impl Write` の引数は、`&mut` ではなく値で受け取る。`R: Read + Clone` のように、`&mut R` にはないトレイトも必要なときは除く。再帰する関数は、値で受け取れないので `&mut dyn Write` を使う。
+
+悪い例:
+
+```rust
+use std::io::Read;
+
+pub fn load<R: Read>(reader: &mut R) {}
+```
+
+良い例:
+
+```rust
+use std::io::Read;
+
+pub fn load<R: Read>(reader: R) {}
+
+pub fn load_nested(reader: &mut dyn Read, depth: u32) {
+    if depth > 0 {
+        load_nested(reader, depth - 1);
+    }
+}
 ```

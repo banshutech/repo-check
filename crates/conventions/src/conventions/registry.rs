@@ -36,4 +36,5 @@ pub const ALL: &[Convention] = &[
     Convention::new("misnamed-iterator-type").for_files(naming::misnamed_iterator_type::check),
     Convention::new("misspelled-keyword").for_files(naming::misspelled_keyword::check),
     Convention::new("borrowed-container").for_files(functions::borrowed_container::check),
+    Convention::new("borrowed-io").for_files(functions::borrowed_io::check),
 ];
