@@ -35,6 +35,23 @@ repo-check
 | 1          | 失敗                                       |
 | 2          | ツールがないなどの理由で、検査できなかった |
 
+GitHub Actions では、次のように使います。
+
+```yaml
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: banshutech/repo-check@main
+      - run: repo-check
+```
+
 ## 検査内容
 
 | 検査対象       | 検査内容                                                                                                                   | ツール                     |
