@@ -29,6 +29,8 @@ mod tests {
         names.sort_unstable();
         let expected = [
             "actionlint.yaml",
+            "basedpyright-1-py.json",
+            "basedpyright.json",
             "clippy.toml",
             "deny.toml",
             "ruff-1-py/files.txt",
