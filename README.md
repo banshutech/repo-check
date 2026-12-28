@@ -55,6 +55,7 @@ repo-check
 | Python         | 整形、lint                                                                                                                 | `ruff`                     |
 | Python         | [型](crates/tools/src/python/basedpyright.json)                                                                            | `basedpyright`             |
 | Python         | テスト                                                                                                                     | `pytest`                   |
+| Python         | [無効化コメント](crates/tools/src/disabling_comments.rs)                                                                   | `repo-check`               |
 
 - ツールの設定（`rustfmt.toml`、`clippy.toml`、`pyproject.toml` の `[tool.ruff]` など）は使わず、どのリポジトリも同じ設定で検査します。`RUSTFLAGS` や `PYTEST_ADDOPTS` のように、検査の結果を変える[環境変数](crates/tools/src/runner/process.rs)も無視します。
 - 秘密情報は、現在のファイルだけを検査します。過去のコミットは検査しません。zip などの圧縮ファイルは、中も1段だけ検査します。
