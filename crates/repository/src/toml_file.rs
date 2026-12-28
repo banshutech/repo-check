@@ -8,6 +8,7 @@ use toml::{Table, Value};
 pub struct TomlFile {
     pub path: PathBuf,
     pub dir: PathBuf,
+    pub text: String,
     pub table: Table,
     lines: BTreeMap<Vec<String>, LineNumber>,
 }
@@ -35,6 +36,7 @@ impl TomlFile {
             dir: file.path.parent().unwrap_or(&file.path).to_owned(),
             table: text.parse().map_err(syntax_error)?,
             path: file.path,
+            text: file.text,
             lines,
         })
     }

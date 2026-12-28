@@ -5,6 +5,7 @@ mod conventions;
 #[cfg(test)]
 mod documentation;
 mod escape;
+mod manifest_layout;
 mod method_traits;
 mod report;
 mod report_entry;
@@ -12,4 +13,5 @@ mod report_entry;
 mod sample_report;
 mod sources;
 mod syntax;
+mod version_sort;
 mod violation;

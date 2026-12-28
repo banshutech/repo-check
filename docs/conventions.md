@@ -75,7 +75,8 @@
 <tr><th rowspan="3">マクロ</th><td><a href="#misnamed-macro"><code>misnamed-macro</code></a></td><td>マクロは snake_case、derive マクロは PascalCase で名付ける。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/advice.html#names">Rust Style Guide</a></td></tr>
 <tr><td><a href="#macro-rules-without-braces"><code>macro-rules-without-braces</code></a></td><td><code>macro_rules!</code> は <code>{}</code> で囲む。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/items.html#macro_rules">Rust Style Guide</a></td></tr>
 <tr><td><a href="#macro-without-visibility"><code>macro-without-visibility</code></a></td><td>型を定義する公開マクロは、属性と可視性も受け取る。</td><td><a href="https://rust-lang.github.io/api-guidelines/macros.html#c-macro-attr">Rust API Guidelines</a></td></tr>
-<tr><th rowspan="2">Cargo.toml</th><td><a href="#rust-in-package-name"><code>rust-in-package-name</code></a></td><td>パッケージ名に <code>rs</code> や <code>rust</code> を付けない。</td><td><a href="https://rust-lang.github.io/api-guidelines/naming.html#c-case">Rust API Guidelines</a></td></tr>
+<tr><th rowspan="3">Cargo.toml</th><td><a href="#unordered-manifest"><code>unordered-manifest</code></a></td><td><code>[package]</code> を先頭に置き、キーは名前順に並べる。<code>[package]</code> では、<code>name</code> と <code>version</code> を最初に、<code>description</code> を最後に書く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/cargo.html#formatting-conventions">Rust Style Guide</a></td></tr>
+<tr><td><a href="#rust-in-package-name"><code>rust-in-package-name</code></a></td><td>パッケージ名に <code>rs</code> や <code>rust</code> を付けない。</td><td><a href="https://rust-lang.github.io/api-guidelines/naming.html#c-case">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#old-edition"><code>old-edition</code></a></td><td><code>edition</code> は 2024 にする。</td><td>独自</td></tr>
 </table>
 
@@ -1724,6 +1725,36 @@ macro_rules! define_id {
 ```
 
 ## Cargo.toml
+
+### unordered-manifest
+
+`[package]` を先頭に置き、キーは名前順に並べる。`[package]` では、`name` と `version` を最初に、`description` を最後に書く。
+
+悪い例:
+
+```toml
+# file: Cargo.toml
+[dependencies]
+serde = "1"
+log = "0.4"
+
+[package]
+edition = "2024"
+name = "app"
+```
+
+良い例:
+
+```toml
+# file: Cargo.toml
+[package]
+name = "app"
+edition = "2024"
+
+[dependencies]
+log = "0.4"
+serde = "1"
+```
 
 ### rust-in-package-name
 
