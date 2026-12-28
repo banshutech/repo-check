@@ -3,10 +3,10 @@ use syn::punctuated::Punctuated;
 use syn::visit::{self, Visit};
 use syn::{
     Attribute, Block, BoundLifetimes, ConstParam, Expr, ExprBinary, ExprCall, ExprField,
-    ExprMethodCall, ExprPath, ExprRange, Field, File, ImplItemType, ItemConst, ItemEnum, ItemFn,
-    ItemForeignMod, ItemImpl, ItemMacro, ItemMod, ItemStatic, ItemStruct, ItemTrait, ItemType,
-    ItemUnion, ItemUse, Macro, PatIdent, Path, Token, TraitItemConst, Type, TypeParamBound,
-    UseRename,
+    ExprForLoop, ExprMethodCall, ExprPath, ExprRange, Field, File, ImplItemType, ItemConst,
+    ItemEnum, ItemFn, ItemForeignMod, ItemImpl, ItemMacro, ItemMod, ItemStatic, ItemStruct,
+    ItemTrait, ItemType, ItemUnion, ItemUse, Macro, PatIdent, Path, Token, TraitItemConst, Type,
+    TypeParamBound, UseRename,
 };
 
 macro_rules! define_nodes {
@@ -43,6 +43,7 @@ define_nodes! {
     expression_paths: visit_expr_path(ExprPath);
     extern_blocks: visit_item_foreign_mod(ItemForeignMod);
     field_accesses: visit_expr_field(ExprField);
+    for_loops: visit_expr_for_loop(ExprForLoop);
     free_functions: visit_item_fn(ItemFn);
     impl_types: visit_impl_item_type(ImplItemType);
     impls: visit_item_impl(ItemImpl);
