@@ -46,9 +46,10 @@
 <tr><td><a href="#borrowed-io"><code>borrowed-io</code></a></td><td><code>R: Read</code> や <code>impl Write</code> の引数は、<code>&amp;mut</code> ではなく値で受け取る。<code>R: Read + Clone</code> のように、<code>&amp;mut R</code> にはないトレイトも必要なときは除く。再帰する関数は、値で受け取れないので <code>&amp;mut dyn Write</code> を使う。</td><td><a href="https://rust-lang.github.io/api-guidelines/interoperability.html#c-rw-value">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#hidden-clone"><code>hidden-clone</code></a></td><td>最初の文で引数を複製する関数と、引数の複製を代入するだけの <code>set_〜</code> は、参照ではなく値を受け取る。複製した後も元の引数を使う関数は除く。</td><td><a href="https://rust-lang.github.io/api-guidelines/flexibility.html#c-caller-control">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#free-constructor"><code>free-constructor</code></a></td><td>同じファイルにある型を返す <code>new</code>、<code>new_〜</code>、<code>try_new</code>、<code>try_new_〜</code> は、型の <code>impl</code> の中に書く。テストコードは除く。</td><td><a href="https://rust-lang.github.io/api-guidelines/predictability.html#c-ctor">Rust API Guidelines</a></td></tr>
-<tr><th rowspan="6">型</th><td><a href="#unnamed-field"><code>unnamed-field</code></a></td><td>2つ以上の値をまとめるときは、タプルにせず、名前付きのフィールドを持つ構造体にする。構造体、enum のバリアント、型エイリアスが対象。<code>PhantomData</code> は値に数えない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#prefer-named-fields">Google Rust Style Guide</a></td></tr>
+<tr><th rowspan="7">型</th><td><a href="#unnamed-field"><code>unnamed-field</code></a></td><td>2つ以上の値をまとめるときは、タプルにせず、名前付きのフィールドを持つ構造体にする。構造体、enum のバリアント、型エイリアスが対象。<code>PhantomData</code> は値に数えない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#prefer-named-fields">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#manual-derive"><code>manual-derive</code></a></td><td>derive と同じ内容の <code>impl</code> を、手で書かない。構造体のフィールドを順に処理するだけの <code>Clone</code>、<code>Debug</code>、<code>Hash</code>、<code>Ord</code>、<code>PartialEq</code> と、中身が空の <code>Copy</code>、<code>Eq</code> が対象。型引数のある型は除く。<code>Eq</code> は、フィールドが浮動小数点数以外のプリミティブ型だけのときに限る。</td><td><a href="https://google.github.io/styleguide/rustguide.html#derive">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#missing-standard-trait"><code>missing-standard-trait</code></a></td><td>型を作る関数 <code>new</code>（引数なし）、<code>from</code>、<code>from_str</code>、<code>try_from</code> を定義するなら、対応する標準トレイト（<code>Default</code>、<code>From</code>、<code>FromStr</code>、<code>TryFrom</code>）も実装する。Clippy が調べない非公開の型も対象にする。引数に <code>'text</code> のようなライフタイムを付けた <code>from_str</code> は除く。</td><td><a href="https://google.github.io/styleguide/rustguide.html#known-traits">Google Rust Style Guide</a></td></tr>
+<tr><td><a href="#missing-must-use"><code>missing-must-use</code></a></td><td>イテレータ、Future、Stream の型には、<code>#[must_use]</code> を付ける。使われるまで何も起きず、使い忘れに気づけないため。<code>Drop</code> を実装する型は除く。</td><td><a href="https://google.github.io/styleguide/rustguide.html#must-use-on-types">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#empty-debug"><code>empty-debug</code></a></td><td><code>Debug</code> は、必ず何かを出力する。</td><td><a href="https://rust-lang.github.io/api-guidelines/debuggability.html#c-debug-nonempty">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#repeated-derive"><code>repeated-derive</code></a></td><td><code>#[derive(...)]</code> は1つにまとめる。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#attributes">Rust Style Guide</a></td></tr>
 <tr><td><a href="#empty-struct-braces"><code>empty-struct-braces</code></a></td><td>フィールドのない構造体は、<code>struct Marker;</code> と書く。<code>Serialize</code> か <code>Deserialize</code> を実装する構造体は、<code>{}</code> を付けないと JSON などでの形が変わるので除く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/items.html#structs-and-unions">Rust Style Guide</a></td></tr>
@@ -1020,6 +1021,41 @@ pub struct Meters(f64);
 impl From<f64> for Meters {
     fn from(value: f64) -> Self {
         Self(value)
+    }
+}
+```
+
+### missing-must-use
+
+イテレータ、Future、Stream の型には、`#[must_use]` を付ける。使われるまで何も起きず、使い忘れに気づけないため。`Drop` を実装する型は除く。
+
+悪い例:
+
+```rust
+pub struct Countdown(u8);
+
+impl Iterator for Countdown {
+    type Item = u8;
+
+    fn next(&mut self) -> Option<u8> {
+        self.0 = self.0.checked_sub(1)?;
+        Some(self.0)
+    }
+}
+```
+
+良い例:
+
+```rust
+#[must_use]
+pub struct Countdown(u8);
+
+impl Iterator for Countdown {
+    type Item = u8;
+
+    fn next(&mut self) -> Option<u8> {
+        self.0 = self.0.checked_sub(1)?;
+        Some(self.0)
     }
 }
 ```
