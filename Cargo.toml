@@ -8,6 +8,7 @@ conventions = { path = "crates/conventions" }
 proc-macro2 = { version = "1", features = ["span-locations"] }
 quote = "1"
 repository = { path = "crates/repository" }
+spdx = "0.13"
 tempfile = "3"
 testing = { path = "crates/testing" }
 thiserror = "2"

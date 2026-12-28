@@ -75,8 +75,9 @@
 <tr><th rowspan="3">マクロ</th><td><a href="#misnamed-macro"><code>misnamed-macro</code></a></td><td>マクロは snake_case、derive マクロは PascalCase で名付ける。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/advice.html#names">Rust Style Guide</a></td></tr>
 <tr><td><a href="#macro-rules-without-braces"><code>macro-rules-without-braces</code></a></td><td><code>macro_rules!</code> は <code>{}</code> で囲む。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/items.html#macro_rules">Rust Style Guide</a></td></tr>
 <tr><td><a href="#macro-without-visibility"><code>macro-without-visibility</code></a></td><td>型を定義する公開マクロは、属性と可視性も受け取る。</td><td><a href="https://rust-lang.github.io/api-guidelines/macros.html#c-macro-attr">Rust API Guidelines</a></td></tr>
-<tr><th rowspan="4">Cargo.toml</th><td><a href="#misformatted-manifest"><code>misformatted-manifest</code></a></td><td><code>Cargo.toml</code> を、Rust Style Guide の書き方にそろえる。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/cargo.html#formatting-conventions">Rust Style Guide</a></td></tr>
+<tr><th rowspan="5">Cargo.toml</th><td><a href="#misformatted-manifest"><code>misformatted-manifest</code></a></td><td><code>Cargo.toml</code> を、Rust Style Guide の書き方にそろえる。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/cargo.html#formatting-conventions">Rust Style Guide</a></td></tr>
 <tr><td><a href="#unordered-manifest"><code>unordered-manifest</code></a></td><td><code>[package]</code> を先頭に置き、キーは名前順に並べる。<code>[package]</code> では、<code>name</code> と <code>version</code> を最初に、<code>description</code> を最後に書く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/cargo.html#formatting-conventions">Rust Style Guide</a></td></tr>
+<tr><td><a href="#invalid-manifest-metadata"><code>invalid-manifest-metadata</code></a></td><td><code>authors</code> は <code>名前 &lt;メールアドレス&gt;</code> と書く。メーリングリストは <code>&lt;メールアドレス&gt;</code> だけでもよい。<code>homepage</code> は <code>repository</code> や <code>documentation</code> と違う URL、<code>license</code> は SPDX の形式で書く。<code>description</code> は、パッケージ名で始めず、1行目を1文にし、1行を80文字以内にする。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/cargo.html#metadata-conventions">Rust Style Guide</a>、<a href="https://doc.rust-lang.org/cargo/reference/manifest.html#the-homepage-field">Cargo Book</a></td></tr>
 <tr><td><a href="#rust-in-package-name"><code>rust-in-package-name</code></a></td><td>パッケージ名に <code>rs</code> や <code>rust</code> を付けない。</td><td><a href="https://rust-lang.github.io/api-guidelines/naming.html#c-case">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#old-edition"><code>old-edition</code></a></td><td><code>edition</code> は 2024 にする。</td><td>独自</td></tr>
 </table>
@@ -1793,6 +1794,36 @@ edition = "2024"
 [dependencies]
 log = "0.4"
 serde = "1"
+```
+
+### invalid-manifest-metadata
+
+`authors` は `名前 <メールアドレス>` と書く。メーリングリストは `<メールアドレス>` だけでもよい。`homepage` は `repository` や `documentation` と違う URL、`license` は SPDX の形式で書く。`description` は、パッケージ名で始めず、1行目を1文にし、1行を80文字以内にする。
+
+悪い例:
+
+```toml
+# file: Cargo.toml
+[package]
+name = "app"
+authors = ["ferris@example.com"]
+edition = "2024"
+homepage = "example.com"
+license = "MIT License"
+description = "app is a tool"
+```
+
+良い例:
+
+```toml
+# file: Cargo.toml
+[package]
+name = "app"
+authors = ["Ferris <ferris@example.com>"]
+edition = "2024"
+homepage = "https://example.com/"
+license = "MIT"
+description = "Counts words"
 ```
 
 ### rust-in-package-name

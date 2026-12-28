@@ -78,6 +78,8 @@ pub const ALL: &[Convention] = &[
     Convention::new("misformatted-manifest")
         .for_repository(manifests::misformatted_manifest::check),
     Convention::new("unordered-manifest").for_repository(manifests::unordered_manifest::check),
+    Convention::new("invalid-manifest-metadata")
+        .for_repository(manifests::invalid_manifest_metadata::check),
     Convention::new("rust-in-package-name").for_repository(manifests::rust_in_package_name::check),
     Convention::new("old-edition").for_repository(manifests::old_edition::check),
 ];
