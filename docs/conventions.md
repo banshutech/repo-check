@@ -64,7 +64,8 @@
 <tr><td><a href="#missing-error-derive"><code>missing-error-derive</code></a></td><td>エラー型は、<code>Debug</code> を実装し、<code>thiserror::Error</code> を derive する。</td><td>独自</td></tr>
 <tr><td><a href="#source-in-error-message"><code>source-in-error-message</code></a></td><td>エラーメッセージに、元のエラー（<code>#[from]</code> か <code>#[source]</code> を付けたフィールドか、<code>source</code> という名前のフィールド）を含めない。エラーを表示する側が、元のエラーも続けて表示するため。元のエラーだけを表示するなら、<code>#[error(transparent)]</code> を使う。</td><td>独自</td></tr>
 <tr><td><a href="#anyhow-in-library"><code>anyhow-in-library</code></a></td><td>ライブラリでは anyhow を使わず、呼び出し側が原因を区別できるエラー型を返す。テストコードは除く。</td><td>独自</td></tr>
-<tr><th rowspan="5">式</th><td><a href="#tuple-index"><code>tuple-index</code></a></td><td>タプルの要素は <code>.1</code> で読まず、<code>let (a, b) = ...</code> で名前を付ける。<code>.0</code> は、フィールドが1つの構造体と区別できないため、検査しない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#prefer-named-fields">Google Rust Style Guide</a></td></tr>
+<tr><th rowspan="6">式</th><td><a href="#tuple-index"><code>tuple-index</code></a></td><td>タプルの要素は <code>.1</code> で読まず、<code>let (a, b) = ...</code> で名前を付ける。<code>.0</code> は、フィールドが1つの構造体と区別できないため、検査しない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#prefer-named-fields">Google Rust Style Guide</a></td></tr>
+<tr><td><a href="#index-after-check"><code>index-after-check</code></a></td><td><code>if</code> や <code>while</code> で、空でないことを調べてから <code>[0]</code> を使ったり、<code>contains_key</code> で調べてから <code>[key]</code> を使ったりせず、<code>let Some(...)</code> で取り出す。空なら <code>return</code>、<code>break</code>、<code>continue</code> で抜けたあとも同じ。</td><td><a href="https://google.github.io/styleguide/rustguide.html#dont-check-then-unwrap">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#chain-in-for-header"><code>chain-in-for-header</code></a></td><td><code>for</code> の行に書けるイテレータの変換は、クロージャのないもの1つ（<code>.enumerate()</code> など）までにする。それ以上は、先に変数へ代入する。</td><td><a href="https://google.github.io/styleguide/rustguide.html#combinator-chains">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#replace-on-literal"><code>replace-on-literal</code></a></td><td>文字列リテラルへの値の埋め込みには、<code>replace</code> ではなく <code>format!</code> を使う。</td><td><a href="https://google.github.io/styleguide/rustguide.html#prefer-format-or-write">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#borrowed-comparison"><code>borrowed-comparison</code></a></td><td>比較では <code>&amp;</code> を付けず、反対側に <code>*</code> を付ける。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/expressions.html#binary-operations">Rust Style Guide</a></td></tr>
@@ -1480,6 +1481,32 @@ pub fn width(size: (u32, u32)) -> u32 {
 pub fn width(size: (u32, u32)) -> u32 {
     let (_, width) = size;
     width
+}
+```
+
+### index-after-check
+
+`if` や `while` で、空でないことを調べてから `[0]` を使ったり、`contains_key` で調べてから `[key]` を使ったりせず、`let Some(...)` で取り出す。空なら `return`、`break`、`continue` で抜けたあとも同じ。
+
+悪い例:
+
+```rust
+pub fn first(items: &[u32]) -> u32 {
+    if !items.is_empty() {
+        return items[0];
+    }
+    0
+}
+```
+
+良い例:
+
+```rust
+pub fn first(items: &[u32]) -> u32 {
+    if let Some(first) = items.first() {
+        return *first;
+    }
+    0
 }
 ```
 
