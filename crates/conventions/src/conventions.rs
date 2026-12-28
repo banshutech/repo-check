@@ -1,6 +1,7 @@
 pub use registry::{ALL, SYNTAX_ERROR};
 
 mod convention;
+mod functions;
 mod general;
 mod imports;
 mod modules;

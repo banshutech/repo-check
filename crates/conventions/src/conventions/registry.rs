@@ -1,5 +1,5 @@
 use super::convention::Convention;
-use super::{general, imports, modules, naming};
+use super::{functions, general, imports, modules, naming};
 
 pub const SYNTAX_ERROR: &str = "syntax-error";
 
@@ -35,4 +35,5 @@ pub const ALL: &[Convention] = &[
     Convention::new("one-letter-word").for_files(naming::one_letter_word::check),
     Convention::new("misnamed-iterator-type").for_files(naming::misnamed_iterator_type::check),
     Convention::new("misspelled-keyword").for_files(naming::misspelled_keyword::check),
+    Convention::new("borrowed-container").for_files(functions::borrowed_container::check),
 ];
