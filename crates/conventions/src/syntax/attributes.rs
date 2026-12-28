@@ -2,7 +2,7 @@ use super::rust_path;
 use proc_macro2::{Span, TokenStream, TokenTree};
 use syn::parse::ParseStream;
 use syn::punctuated::Punctuated;
-use syn::{Meta, Token};
+use syn::{Attribute, Meta, Token};
 
 pub struct TokenAttribute {
     pub span: Span,
@@ -61,4 +61,15 @@ fn after_condition(input: ParseStream<'_>) -> syn::Result<Punctuated<Meta, Token
     }
     input.parse::<Token![,]>()?;
     Punctuated::parse_terminated(input)
+}
+
+pub fn expand(attributes: &[Attribute]) -> Vec<Meta> {
+    let metas = attributes.iter().map(|attribute| &attribute.meta);
+    metas.flat_map(expand_cfg_attr).collect()
+}
+
+pub fn contains(attributes: &[Attribute], name: &str) -> bool {
+    expand(attributes)
+        .iter()
+        .any(|meta| rust_path::path_is(meta.path(), name))
 }

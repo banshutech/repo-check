@@ -9,6 +9,11 @@ pub struct Condition {
 }
 
 impl Condition {
+    pub fn self_and_nested(&self) -> Vec<&Self> {
+        let inner = self.operands.iter().flat_map(Self::self_and_nested);
+        [self].into_iter().chain(inner).collect()
+    }
+
     pub fn is_never_true(&self) -> bool {
         match self.operator.as_deref() {
             Some("all") => self.operands.iter().any(Self::is_never_true),

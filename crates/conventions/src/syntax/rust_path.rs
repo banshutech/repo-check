@@ -1,3 +1,4 @@
+use std::fmt::{self, Display, Formatter};
 use syn::Path;
 use syn::ext::IdentExt;
 
@@ -26,4 +27,10 @@ pub fn path_is(path: &Path, name: &str) -> bool {
 pub fn last_name_is(path: &Path, name: &str) -> bool {
     let last = path.segments.last();
     last.is_some_and(|segment| segment.ident == name)
+}
+
+impl Display for RustPath {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> fmt::Result {
+        formatter.write_str(&self.names.join("::"))
+    }
 }
