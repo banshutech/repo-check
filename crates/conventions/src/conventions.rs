@@ -7,6 +7,7 @@ mod functions;
 mod general;
 mod imports;
 mod macros;
+mod manifests;
 mod modules;
 mod naming;
 mod registry;

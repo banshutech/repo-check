@@ -19,3 +19,4 @@ mod target_table;
 pub mod test_names;
 mod text_file;
 mod toml_file;
+pub mod toml_values;

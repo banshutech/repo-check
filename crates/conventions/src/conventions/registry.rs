@@ -1,5 +1,7 @@
 use super::convention::Convention;
-use super::{errors, expressions, functions, general, imports, macros, modules, naming, types};
+use super::{
+    errors, expressions, functions, general, imports, macros, manifests, modules, naming, types,
+};
 
 pub const SYNTAX_ERROR: &str = "syntax-error";
 
@@ -73,4 +75,5 @@ pub const ALL: &[Convention] = &[
     Convention::new("macro-rules-without-braces")
         .for_files(macros::macro_rules_without_braces::check),
     Convention::new("macro-without-visibility").for_files(macros::macro_without_visibility::check),
+    Convention::new("old-edition").for_repository(manifests::old_edition::check),
 ];

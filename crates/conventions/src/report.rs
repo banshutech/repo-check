@@ -31,6 +31,7 @@ impl Report {
             let file = &repository.rust_files[*path];
             entries.extend(check_file(&ParsedFile::new(file, tree, &index)));
         }
+        entries.extend(check_repository(repository));
         entries.sort();
         entries.dedup();
         Self { entries }
@@ -76,6 +77,16 @@ fn check_file(file: &ParsedFile<'_>) -> Vec<ReportEntry> {
     for convention in conventions::ALL {
         if let Some(check) = convention.file_check {
             entries.extend(label(check(file), convention.id));
+        }
+    }
+    entries
+}
+
+fn check_repository(repository: &Repository) -> Vec<ReportEntry> {
+    let mut entries = Vec::new();
+    for convention in conventions::ALL {
+        if let Some(check) = convention.repository_check {
+            entries.extend(label(check(repository), convention.id));
         }
     }
     entries
