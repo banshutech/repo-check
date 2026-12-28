@@ -7,3 +7,10 @@ pub fn all_entries(sample: &str) -> Vec<ReportEntry> {
     let files = samples.map(|sample| TextFile::new(sample.path, &sample.text));
     Report::new(&Repository::from_files(files.collect())).entries
 }
+
+pub fn entries_of(sample: &str, convention_id: &str) -> Vec<ReportEntry> {
+    let entries = all_entries(sample).into_iter();
+    entries
+        .filter(|entry| entry.convention_id == convention_id)
+        .collect()
+}
