@@ -1,5 +1,5 @@
 use super::convention::Convention;
-use super::{general, imports, modules};
+use super::{general, imports, modules, naming};
 
 pub const SYNTAX_ERROR: &str = "syntax-error";
 
@@ -28,4 +28,5 @@ pub const ALL: &[Convention] = &[
     Convention::new("prelude-module").for_files(modules::prelude_module::check),
     Convention::new("path-attribute").for_files(modules::path_attribute::check),
     Convention::new("inner-attribute").for_files(modules::inner_attribute::check),
+    Convention::new("misspelled-keyword").for_files(naming::misspelled_keyword::check),
 ];
