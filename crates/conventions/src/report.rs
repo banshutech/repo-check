@@ -3,7 +3,7 @@ use crate::violation::Violation;
 use proc_macro2::Span;
 use repository::{LineNumber, Repository, TextFile};
 
-const SYNTAX_ERROR: &str = "syntax-error";
+pub const SYNTAX_ERROR: &str = "syntax-error";
 
 #[derive(Debug)]
 pub struct Report {
