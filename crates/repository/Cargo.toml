@@ -9,6 +9,7 @@ rust-version.workspace = true
 description = "リポジトリのファイルと Cargo.toml を読み取るためのライブラリ"
 
 [dependencies]
+globset.workspace = true
 spdx.workspace = true
 thiserror.workspace = true
 toml.workspace = true

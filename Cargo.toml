@@ -5,6 +5,7 @@ resolver = "3"
 [workspace.dependencies]
 anyhow = "1"
 conventions = { path = "crates/conventions" }
+globset = "0.4"
 proc-macro2 = { version = "1", features = ["span-locations"] }
 quote = "1"
 repository = { path = "crates/repository" }
