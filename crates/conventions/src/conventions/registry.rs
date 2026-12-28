@@ -82,4 +82,6 @@ pub const ALL: &[Convention] = &[
         .for_repository(manifests::invalid_manifest_metadata::check),
     Convention::new("rust-in-package-name").for_repository(manifests::rust_in_package_name::check),
     Convention::new("old-edition").for_repository(manifests::old_edition::check),
+    Convention::new("missing-workspace-lints")
+        .for_repository(manifests::missing_workspace_lints::check),
 ];
