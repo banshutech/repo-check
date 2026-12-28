@@ -4,6 +4,10 @@ resolver = "3"
 
 [workspace.dependencies]
 anyhow = "1"
+repository = { path = "crates/repository" }
+tempfile = "3"
+testing = { path = "crates/testing" }
+thiserror = "2"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

@@ -1,0 +1,18 @@
+[package]
+name = "repository"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "リポジトリのファイルと Cargo.toml を読み取るためのライブラリ"
+
+[dependencies]
+thiserror.workspace = true
+
+[dev-dependencies]
+testing.workspace = true
+
+[lints]
+workspace = true
