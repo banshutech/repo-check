@@ -8,6 +8,24 @@ edition = "2024"
 publish = false
 "#;
 
+const TABLES: &str = r#"
+[dependencies]
+b = { path = "b" }
+
+[workspace]
+exclude = ["c"]
+members = ["b"]
+
+[workspace.package]
+edition = "2024"
+"#;
+
+const LIBRARY: &str = r#"[package]
+name = "b"
+edition.workspace = true
+publish = false
+"#;
+
 const LOOSENING_VARIABLES: [(&str, &str); 1] = [("GITLEAKS_CONFIG", ".gitleaks.toml")];
 
 struct Run {
@@ -47,7 +65,14 @@ fn run(root: &Path, args: &[&str]) -> Run {
 
 #[test]
 fn a_repository_without_problems_exits_with_0() {
-    let root = package("pub const ONE: u8 = 1;\n");
+    let root = package("pub use b::ONE;\n");
+    let manifest = format!("{MANIFEST}{TABLES}");
+    testing::write_file(root.path(), "Cargo.toml", &manifest);
+    testing::write_file(root.path(), "b/Cargo.toml", LIBRARY);
+    testing::write_file(root.path(), "b/src/lib.rs", "pub const ONE: u8 = 1;\n");
+    let excluded = MANIFEST.replace("\"a\"", "\"c\"");
+    testing::write_file(root.path(), "c/Cargo.toml", &excluded);
+    testing::write_file(root.path(), "c/src/lib.rs", "pub const TWO: u8 = 2;\n");
     let run = run(root.path(), &[]);
     assert_eq!(run.code, Some(0), "{}", run.stderr);
     let message = "すべて成功しました。\n";
@@ -77,8 +102,13 @@ fn settings_and_variables_do_not_hide_problems() {
     );
     let fingerprint = "target/repo-check/copy/repository/src/lib.rs:github-pat:1\n";
     testing::write_file(root.path(), ".gitleaksignore", fingerprint);
+    testing::write_file(
+        root.path(),
+        "rustfmt.toml",
+        "disable_all_formatting = true\n",
+    );
     let run = run(root.path(), &[]);
-    let expected = ["- コーディング規約: 1 件", "- 秘密情報"];
+    let expected = ["- コーディング規約: 1 件", "- 整形", "- 秘密情報"];
     assert_eq!(run.failures(), expected, "{}", run.stderr);
     assert_eq!(run.code, Some(1));
 }
@@ -100,6 +130,16 @@ fn a_folder_outside_a_repository_cannot_be_checked() {
     let message = "エラー: git のリポジトリのルートで実行してください（";
     assert!(run.stderr.starts_with(message), "{}", run.stderr);
     assert_eq!(run.code, Some(2));
+}
+
+#[test]
+fn every_check_runs_and_the_failures_are_listed_at_the_end() {
+    let root = package("pub struct   Meters(pub f64);\n");
+    let run = run(root.path(), &[]);
+    let summary = "2 個のファイルに、コーディング規約の違反はありません。\n";
+    assert!(run.stderr.starts_with(summary), "{}", run.stderr);
+    assert_eq!(run.failures(), ["- 整形"]);
+    assert_eq!(run.code, Some(1));
 }
 
 #[test]

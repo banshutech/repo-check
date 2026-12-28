@@ -22,7 +22,7 @@ pub fn run(check: &Check, root: &Path) -> Result<Outcome, Error> {
 
 fn build_command(check: &Check, root: &Path) -> Command {
     let mut command = Command::new(&check.program);
-    command.current_dir(root);
+    command.current_dir(root.join(check.dir.as_path()));
     for (name, _) in env::vars_os() {
         if is_ignored(&name.to_string_lossy()) {
             command.env_remove(name);
@@ -38,9 +38,10 @@ fn is_ignored(variable: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::definition::dir_in_repository::DirInRepository;
 
     fn check(command: &str) -> Check {
-        Check::new("test", command)
+        Check::new("test", &DirInRepository::new(Path::new("src")), command)
     }
 
     fn run_here(check: &Check) -> Result<Outcome, Error> {

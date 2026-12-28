@@ -1,14 +1,19 @@
 use crate::Error;
+use crate::definition::generated_file::GeneratedFile;
 use crate::definition::scratch_dir;
 use std::path::{Path, PathBuf};
 use std::{fs, io};
 
 const COPY_OF_THE_REPOSITORY: &str = "repository";
 
-pub fn prepare(root: &Path, paths: &[PathBuf]) -> Result<(), Error> {
+pub fn prepare(root: &Path, generated: &[GeneratedFile], paths: &[PathBuf]) -> Result<(), Error> {
     recreate_copy_parent(root)?;
     let ignore = Path::new(scratch_dir::PATH).join(".gitignore");
     write(root, &ignore, "*\n")?;
+    for file in generated {
+        let path = Path::new(scratch_dir::PATH).join(&file.name);
+        write(root, &path, &file.text)?;
+    }
     for path in paths {
         copy(root, path)?;
     }
@@ -64,13 +69,15 @@ mod tests {
         testing::write_file(root, "target/.gitignore", "!notes.md\n");
         testing::write_file(root, "below/new.txt", "x");
         let paths = [PathBuf::from("below/new.txt")];
-        prepare(root, &paths).expect("the root is writable");
+        let generated = [GeneratedFile::new("a/b.toml", "b = 1\n")];
+        prepare(root, &generated, &paths).expect("the root is writable");
         let copy_parent = root.join(scratch_dir::COPY_PARENT);
         assert!(!copy_parent.join("old").exists());
         assert!(copy_parent.join("repository/below/new.txt").exists());
         let written = |path: &str| fs::read_to_string(root.join(path)).unwrap_or_default();
         assert_eq!(written("target/.gitignore"), "!notes.md\n");
         assert_eq!(written("target/repo-check/.gitignore"), "*\n");
+        assert_eq!(written("target/repo-check/a/b.toml"), "b = 1\n");
     }
 
     #[test]
@@ -78,11 +85,11 @@ mod tests {
         let root = testing::create_directory();
         let root = root.path();
         let missing = [PathBuf::from("missing.txt")];
-        let error = prepare(root, &missing).expect_err("the file does not exist");
+        let error = prepare(root, &[], &missing).expect_err("the file does not exist");
         assert_eq!(error.to_string(), "`missing.txt` をコピーできません");
         fs::remove_dir_all(root.join("target")).expect("the root is writable");
         testing::write_file(root, "target", "");
-        let error = prepare(root, &[]).expect_err("the directory is a file");
+        let error = prepare(root, &[], &[]).expect_err("the directory is a file");
         assert!(error.to_string().ends_with("に書き込めません"), "{error}");
     }
 }

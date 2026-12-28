@@ -5,3 +5,6 @@ mod definition;
 mod error;
 mod gitleaks;
 mod runner;
+mod rust;
+#[cfg(test)]
+mod sample_repository;
