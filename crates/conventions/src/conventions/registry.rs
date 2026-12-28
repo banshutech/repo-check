@@ -53,6 +53,7 @@ pub const ALL: &[Convention] = &[
     Convention::new("empty-debug").for_files(types::empty_debug::check),
     Convention::new("repeated-derive").for_files(types::repeated_derive::check),
     Convention::new("empty-struct-braces").for_files(types::empty_struct_braces::check),
+    Convention::new("missing-error-copy").for_files(errors::missing_error_copy::check),
     Convention::new("plain-error-type").for_files(errors::plain_error_type::check),
     Convention::new("unsendable-error").for_files(errors::unsendable_error::check),
     Convention::new("missing-error-derive").for_files(errors::missing_error_derive::check),
