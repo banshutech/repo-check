@@ -69,6 +69,7 @@ pub const ALL: &[Convention] = &[
     Convention::new("borrowed-comparison").for_files(expressions::borrowed_comparison::check),
     Convention::new("unparenthesized-range").for_files(expressions::unparenthesized_range::check),
     Convention::new("weak-memory-ordering").for_files(expressions::weak_memory_ordering::check),
+    Convention::new("misnamed-macro").for_files(macros::misnamed_macro::check),
     Convention::new("macro-rules-without-braces")
         .for_files(macros::macro_rules_without_braces::check),
 ];
