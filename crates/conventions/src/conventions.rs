@@ -7,3 +7,4 @@ mod imports;
 mod modules;
 mod naming;
 mod registry;
+mod types;
