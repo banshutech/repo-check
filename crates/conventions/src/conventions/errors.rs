@@ -1,3 +1,4 @@
+pub mod misformatted_error_message;
 pub mod missing_error_copy;
 pub mod missing_error_derive;
 pub mod plain_error_type;
