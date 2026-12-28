@@ -28,7 +28,8 @@
 <tr><td><a href="#hidden-item"><code>hidden-item</code></a></td><td>ほかのクレートの非公開の API（<code>__export</code>、<code>__internal</code>、<code>__macro</code>、<code>__private</code>、<code>__rt</code>、<code>_private</code> で始まる名前）を使わない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#doc-hidden">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#imported-variant"><code>imported-variant</code></a></td><td>enum のバリアントは <code>use</code> せず、<code>型::バリアント</code> と書く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/expressions.html#enum-literals">Rust Style Guide</a></td></tr>
 <tr><td><a href="#unordered-item"><code>unordered-item</code></a></td><td><code>extern crate</code>、<code>use</code>、<code>mod</code>、その他の順に並べる。<code>extern crate</code> と <code>mod</code> は、それぞれ名前順（rustfmt と同じ順）にする。<code>#[macro_use]</code> を付けたもの、マクロの呼び出し、同じファイルのマクロの <code>use</code> は、どこにあってもよい。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/items.html">Rust Style Guide</a></td></tr>
-<tr><th rowspan="4">モジュール</th><td><a href="#code-in-parent-module"><code>code-in-parent-module</code></a></td><td>子モジュールを持つモジュールには、<code>mod 名前;</code> と <code>pub use</code> だけを書く。<code>mod 名前 { ... }</code> は、<code>#[cxx::bridge]</code> のようなマクロが付くときだけ使える。クレートのルートには、<code>extern crate</code>、マクロの呼び出し、<code>main</code> 関数、手続きマクロの関数も書け、関数があるときは <code>use</code> も書ける。テストコードは除く。</td><td><a href="https://google.github.io/styleguide/rustguide.html#non-leaf-modules">Google Rust Style Guide</a></td></tr>
+<tr><th rowspan="5">モジュール</th><td><a href="#code-in-parent-module"><code>code-in-parent-module</code></a></td><td>子モジュールを持つモジュールには、<code>mod 名前;</code> と <code>pub use</code> だけを書く。<code>mod 名前 { ... }</code> は、<code>#[cxx::bridge]</code> のようなマクロが付くときだけ使える。クレートのルートには、<code>extern crate</code>、マクロの呼び出し、<code>main</code> 関数、手続きマクロの関数も書け、関数があるときは <code>use</code> も書ける。テストコードは除く。</td><td><a href="https://google.github.io/styleguide/rustguide.html#non-leaf-modules">Google Rust Style Guide</a></td></tr>
+<tr><td><a href="#misnamed-file"><code>misnamed-file</code></a></td><td>公開するものが型かトレイト1つだけのファイルには、それと同じ名前を付ける。<code>HttpClient</code> なら <code>http_client.rs</code> か <code>http/client.rs</code> にする。<code>http_client/client_trait.rs</code> のように、フォルダに同じ名前を付けてもよい。テストコード、<code>examples</code>、ビルドスクリプトは除く。</td><td><a href="https://google.github.io/styleguide/rustguide.html#userdefined-item">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#prelude-module"><code>prelude-module</code></a></td><td><code>*</code> でまとめて <code>use</code> してもらうための <code>prelude</code> モジュールを作らない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#glob-imports">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#path-attribute"><code>path-attribute</code></a></td><td><code>#[path]</code> でファイルの場所を変えない。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/advice.html#modules">Rust Style Guide</a></td></tr>
 <tr><td><a href="#inner-attribute"><code>inner-attribute</code></a></td><td><code>#![...]</code> は、ファイルの先頭にだけ書く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#attributes">Rust Style Guide</a></td></tr>
@@ -469,6 +470,24 @@ pub use circle::Circle;
 
 mod area;
 mod circle;
+```
+
+### misnamed-file
+
+公開するものが型かトレイト1つだけのファイルには、それと同じ名前を付ける。`HttpClient` なら `http_client.rs` か `http/client.rs` にする。`http_client/client_trait.rs` のように、フォルダに同じ名前を付けてもよい。テストコード、`examples`、ビルドスクリプトは除く。
+
+悪い例:
+
+```rust
+// file: src/round.rs
+pub struct Circle;
+```
+
+良い例:
+
+```rust
+// file: src/circle.rs
+pub struct Circle;
 ```
 
 ### prelude-module

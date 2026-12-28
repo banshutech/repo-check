@@ -25,6 +25,7 @@ pub const ALL: &[Convention] = &[
     Convention::new("imported-variant").for_files(imports::imported_variant::check),
     Convention::new("unordered-item").for_files(imports::unordered_item::check),
     Convention::new("code-in-parent-module").for_files(modules::code_in_parent_module::check),
+    Convention::new("misnamed-file").for_files(modules::misnamed_file::check),
     Convention::new("prelude-module").for_files(modules::prelude_module::check),
     Convention::new("path-attribute").for_files(modules::path_attribute::check),
     Convention::new("inner-attribute").for_files(modules::inner_attribute::check),
