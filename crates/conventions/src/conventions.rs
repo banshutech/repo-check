@@ -6,6 +6,7 @@ mod expressions;
 mod functions;
 mod general;
 mod imports;
+mod macros;
 mod modules;
 mod naming;
 mod registry;

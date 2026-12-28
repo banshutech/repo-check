@@ -72,6 +72,7 @@
 <tr><td><a href="#borrowed-comparison"><code>borrowed-comparison</code></a></td><td>比較では <code>&amp;</code> を付けず、反対側に <code>*</code> を付ける。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/expressions.html#binary-operations">Rust Style Guide</a></td></tr>
 <tr><td><a href="#unparenthesized-range"><code>unparenthesized-range</code></a></td><td>範囲の端が計算式のときは、括弧で囲む。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/expressions.html#ranges">Rust Style Guide</a></td></tr>
 <tr><td><a href="#weak-memory-ordering"><code>weak-memory-ordering</code></a></td><td>アトミック変数のメモリオーダーは、<code>SeqCst</code> にする。</td><td>独自</td></tr>
+<tr><th rowspan="1">マクロ</th><td><a href="#macro-rules-without-braces"><code>macro-rules-without-braces</code></a></td><td><code>macro_rules!</code> は <code>{}</code> で囲む。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/items.html#macro_rules">Rust Style Guide</a></td></tr>
 </table>
 
 例の中の `// file:` と `# file:` は、ファイルの区切りを表す。
@@ -1640,5 +1641,29 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 pub fn finish(done: &AtomicBool) {
     done.store(true, Ordering::SeqCst);
+}
+```
+
+## マクロ
+
+### macro-rules-without-braces
+
+`macro_rules!` は `{}` で囲む。
+
+悪い例:
+
+```rust
+macro_rules! one (
+    () => { 1 };
+);
+```
+
+良い例:
+
+```rust
+macro_rules! one {
+    () => {
+        1
+    };
 }
 ```
