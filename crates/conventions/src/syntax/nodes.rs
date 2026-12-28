@@ -1,7 +1,9 @@
+use super::rust_path;
+use syn::punctuated::Punctuated;
 use syn::visit::{self, Visit};
 use syn::{
-    Attribute, Block, File, ItemEnum, ItemForeignMod, ItemMod, ItemStruct, ItemUnion, ItemUse,
-    Macro, Path,
+    Attribute, Block, Expr, ExprCall, ExprPath, File, ItemEnum, ItemForeignMod, ItemMod,
+    ItemStruct, ItemUnion, ItemUse, Macro, Path, Token,
 };
 
 macro_rules! define_nodes {
@@ -27,7 +29,9 @@ macro_rules! define_nodes {
 
 define_nodes! {
     blocks: visit_block(Block);
+    calls: visit_expr_call(ExprCall);
     enums: visit_item_enum(ItemEnum);
+    expression_paths: visit_expr_path(ExprPath);
     extern_blocks: visit_item_foreign_mod(ItemForeignMod);
     macro_calls: visit_macro(Macro);
     modules: visit_item_mod(ItemMod);
@@ -38,9 +42,70 @@ define_nodes! {
 }
 
 impl<'ast> Nodes<'ast> {
-    pub fn collect_from(file: &'ast File) -> Self {
+    pub fn collect_from(file: &'ast File, macro_arguments: &'ast [Expr]) -> Self {
         let mut nodes = Self::default();
         nodes.visit_file(file);
+        for argument in macro_arguments {
+            nodes.visit_expr(argument);
+        }
         nodes
+    }
+}
+
+pub fn find_macro_arguments(file: &File) -> Vec<Expr> {
+    let mut nodes = Nodes::default();
+    nodes.visit_file(file);
+    collect_arguments(&nodes)
+}
+
+fn collect_arguments(nodes: &Nodes<'_>) -> Vec<Expr> {
+    let mut found = Vec::new();
+    for call in &nodes.macro_calls {
+        for argument in parse_arguments(call) {
+            let mut inner = Nodes::default();
+            inner.visit_expr(&argument);
+            let nested = collect_arguments(&inner);
+            found.push(argument);
+            found.extend(nested);
+        }
+    }
+    found
+}
+
+fn parse_arguments(call: &Macro) -> Vec<Expr> {
+    if ["quote", "parse_quote"]
+        .iter()
+        .any(|name| rust_path::last_name_is(&call.path, name))
+    {
+        return Vec::new();
+    }
+    let listed = call.parse_body_with(Punctuated::<Expr, Token![,]>::parse_terminated);
+    let repeated = || call.parse_body_with(Punctuated::<Expr, Token![;]>::parse_terminated);
+    let listed = listed.map(|arguments| arguments.into_iter().collect());
+    let repeated = |_| repeated().map(|arguments| arguments.into_iter().collect());
+    listed.or_else(repeated).unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::syntax::SyntaxTree;
+
+    fn calls(text: &str) -> usize {
+        let tree = SyntaxTree::parse(text).expect("the text is Rust");
+        Nodes::collect_from(&tree.file, &tree.macro_arguments)
+            .calls
+            .len()
+    }
+
+    #[test]
+    fn arguments_of_macros_are_searched_too() {
+        assert_eq!(calls("fn f() { a(); assert!(b(), \"{}\", c()); }"), 3);
+        assert_eq!(calls("fn f() { vec![a(); 2]; vec![vec![b()]]; }"), 2);
+    }
+
+    #[test]
+    fn generated_code_is_not_searched() {
+        assert_eq!(calls("fn f() { quote!(a()); parse_quote!(b()); }"), 0);
     }
 }
