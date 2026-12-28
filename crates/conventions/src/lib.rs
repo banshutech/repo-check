@@ -4,6 +4,7 @@ pub use report_entry::ReportEntry;
 mod conventions;
 #[cfg(test)]
 mod documentation;
+mod escape;
 mod report;
 mod report_entry;
 #[cfg(test)]

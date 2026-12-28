@@ -2,8 +2,9 @@
 
 <table>
 <tr><th>分類</th><th>規約</th><th>内容</th><th>根拠</th></tr>
-<tr><th rowspan="2">全般</th><td><a href="#syntax-error"><code>syntax-error</code></a></td><td>ファイルは UTF-8 で保存し、構文エラーのない状態にする。</td><td>独自</td></tr>
+<tr><th rowspan="3">全般</th><td><a href="#syntax-error"><code>syntax-error</code></a></td><td>ファイルは UTF-8 で保存し、構文エラーのない状態にする。</td><td>独自</td></tr>
 <tr><td><a href="#code-before-main"><code>code-before-main</code></a></td><td><code>main</code> の前後に、コードを自動で実行しない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#global-initialization">Google Rust Style Guide</a></td></tr>
+<tr><td><a href="#trailing-space"><code>trailing-space</code></a></td><td>行末に空白を残さない。文字列の中も同じ。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#trailing-whitespace">Rust Style Guide</a></td></tr>
 </table>
 
 ## 全般
@@ -43,4 +44,22 @@ fn start() {}
 fn main() {
     start();
 }
+```
+
+### trailing-space
+
+行末に空白を残さない。文字列の中も同じ。
+
+悪い例:
+
+```rust
+pub const TEXT: &str = "a 
+b";
+```
+
+良い例:
+
+```rust
+pub const TEXT: &str = "a\x20
+b";
 ```

@@ -1,4 +1,4 @@
-use proc_macro2::{Ident, Literal, Span, TokenStream, TokenTree};
+use proc_macro2::{Ident, LineColumn, Literal, Span, TokenStream, TokenTree};
 use quote::ToTokens;
 
 pub fn flatten(tokens: TokenStream) -> Vec<TokenTree> {
@@ -37,6 +37,21 @@ pub fn is_doc_comment(span: Span) -> bool {
     text.is_some_and(|text| text.starts_with('/'))
 }
 
+pub fn literal_at(literals: &[Literal], position: LineColumn) -> Option<&Literal> {
+    literals.iter().find(|literal| {
+        let span = literal.span();
+        (span.start()..span.end()).contains(&position)
+    })
+}
+
+pub fn is_raw(literal: &Literal) -> bool {
+    let text = literal.to_string();
+    ["r", "br", "cr"].iter().any(|prefix| {
+        let rest = text.strip_prefix(prefix);
+        rest.is_some_and(|rest| rest.starts_with(['"', '#']))
+    })
+}
+
 pub fn count_ident(node: &impl ToTokens, name: &str) -> usize {
     let idents = idents(node.to_token_stream());
     idents.iter().filter(|ident| *ident == name).count()
@@ -59,6 +74,13 @@ mod tests {
             .map(ToString::to_string)
             .collect();
         assert_eq!(found, ["\"b\""]);
+    }
+
+    #[test]
+    fn raw_strings_are_known_by_their_prefix() {
+        let is_raw = |text: &str| literals(parse(text).to_token_stream()).iter().all(is_raw);
+        assert!(is_raw("r\"a\"") && is_raw("br#\"a\"#"));
+        assert!(!is_raw("\"r\"") && !is_raw("b\"a\"") && !is_raw("1"));
     }
 
     #[test]
