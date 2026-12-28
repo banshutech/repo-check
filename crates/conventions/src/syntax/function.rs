@@ -1,10 +1,11 @@
 use super::{Nodes, types};
-use syn::{Block, Ident, ImplItem, ItemImpl, Signature, TraitItem, Type};
+use syn::{Block, Ident, ImplItem, ItemImpl, Signature, TraitItem, Type, Visibility};
 
 pub struct Function<'ast> {
     pub signature: &'ast Signature,
     pub body: Option<&'ast Block>,
     pub owner: Owner<'ast>,
+    visibility: Option<&'ast Visibility>,
 }
 
 pub enum Owner<'ast> {
@@ -26,6 +27,7 @@ impl<'ast> Function<'ast> {
                         Some(_) => Owner::TraitImpl,
                         None => Owner::Type(block),
                     },
+                    visibility: Some(&item.vis),
                 });
             }
         }
@@ -34,6 +36,11 @@ impl<'ast> Function<'ast> {
 
     pub fn name(&self) -> String {
         self.signature.ident.to_string()
+    }
+
+    pub fn is_public(&self) -> bool {
+        let is_pub = matches!(self.visibility, Some(Visibility::Public(_)));
+        is_pub || matches!(self.owner, Owner::Trait)
     }
 
     pub fn return_type(&self) -> Option<&'ast Type> {
@@ -71,6 +78,7 @@ impl<'ast> Nodes<'ast> {
                 signature: &item.sig,
                 body: Some(&item.block),
                 owner: Owner::Module,
+                visibility: Some(&item.vis),
             });
         }
         for block in &self.impls {
@@ -83,6 +91,7 @@ impl<'ast> Nodes<'ast> {
                         signature: &item.sig,
                         body: item.default.as_ref(),
                         owner: Owner::Trait,
+                        visibility: None,
                     });
                 }
             }
@@ -106,6 +115,22 @@ mod tests {
         let tree = SyntaxTree::parse(text).expect("the text is Rust");
         let functions = Nodes::collect_from(&tree.file, &tree.macro_arguments).functions();
         functions.iter().map(test).collect()
+    }
+
+    #[test]
+    fn knows_who_owns_a_function() {
+        let text = "fn a() {} impl S { fn b() {} } impl T for S { fn c() {} } trait T { fn d(); }";
+        let own = Nodes::functions_outside_trait_impls;
+        let tree = SyntaxTree::parse(text).expect("the text is Rust");
+        let names: Vec<String> = own(&Nodes::collect_from(&tree.file, &tree.macro_arguments))
+            .iter()
+            .map(Function::name)
+            .collect();
+        assert_eq!(names, ["a", "b", "d"]);
+        assert_eq!(
+            check(text, |function| function.is_public()),
+            [false, false, false, true]
+        );
     }
 
     #[test]

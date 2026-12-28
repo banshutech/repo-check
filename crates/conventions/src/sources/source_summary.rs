@@ -1,17 +1,27 @@
 use super::child_module::ChildModule;
-use crate::syntax::{SyntaxTree, test_code};
+use super::public_method::PublicMethod;
+use super::trait_impl::TraitImpl;
+use crate::syntax::{Nodes, SyntaxTree, test_code};
 use syn::Item;
 use syn::ext::IdentExt;
 
 #[derive(Debug)]
 pub struct SourceSummary {
     pub children: Vec<ChildModule>,
+    pub trait_impls: Vec<TraitImpl>,
+    pub public_methods: Vec<PublicMethod>,
 }
 
 impl SourceSummary {
     pub fn new(tree: &SyntaxTree) -> Self {
+        let nodes = Nodes::collect_from(&tree.file, &[]);
+        let blocks = nodes.impls.iter();
         let mut summary = Self {
             children: Vec::new(),
+            trait_impls: TraitImpl::list_in(&nodes),
+            public_methods: blocks
+                .flat_map(|block| PublicMethod::list_in(block))
+                .collect(),
         };
         let is_test_file = tree.file.attrs.iter().any(test_code::marks_test_code);
         summary.add_children(&tree.file.items, &[], is_test_file);
@@ -49,5 +59,13 @@ mod tests {
         assert_eq!(names, ["a", "type", "t", "b/c"]);
         let are_tests: Vec<bool> = children.iter().map(|child| child.is_test).collect();
         assert_eq!(are_tests, [false, false, true, false]);
+    }
+
+    #[test]
+    fn types_inside_a_function_have_traits_too() {
+        let text = "fn f() { #[derive(Clone)] struct A; impl Drop for A {} }";
+        let impls = summary(text).trait_impls.into_iter();
+        let names: Vec<String> = impls.map(|found| found.trait_name).collect();
+        assert_eq!(names, ["Clone", "Drop"]);
     }
 }
