@@ -1,4 +1,4 @@
-use super::{RustPath, names};
+use super::{Nodes, RustPath, names};
 use proc_macro2::Span;
 use syn::ext::IdentExt;
 use syn::{ItemUse, UseTree, Visibility};
@@ -9,6 +9,13 @@ const CRATES_WITH_CAPITALIZED_MODULES: &[&str] = &["windows", "windows_sys"];
 pub struct Import {
     pub path: RustPath,
     pub name: Option<String>,
+}
+
+impl Nodes<'_> {
+    pub fn imports(&self) -> Vec<Import> {
+        let uses = self.uses.iter();
+        uses.flat_map(|item| list(&item.tree)).collect()
+    }
 }
 
 pub fn list(tree: &UseTree) -> Vec<Import> {
