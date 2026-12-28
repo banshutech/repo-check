@@ -10,7 +10,7 @@ const IGNORED_VARIABLES: &[&str] = &["GITLEAKS_CONFIG", "GITLEAKS_CONFIG_TOML"];
 
 pub fn run(check: &Check, root: &Path) -> Result<Outcome, Error> {
     let mut command = build_command(check, root);
-    command.args(&check.arguments);
+    command.args(&check.arguments).args(&check.lint_arguments);
     let status = command.status().map_err(|source| Error::Start {
         program: check.program.clone(),
         source,

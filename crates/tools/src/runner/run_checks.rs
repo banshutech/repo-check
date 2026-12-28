@@ -21,7 +21,7 @@ fn run_in_order(
     let mut is_built = true;
     let mut failures = Vec::new();
     for check in checks {
-        let needs_build = check.build_role == BuildRole::NeedsBuild;
+        let needs_build = check.build_role == BuildRole::NeedsBuild && check.dir.is_root();
         if !is_built && needs_build {
             failures.push(format!("{}: ビルドに失敗したため省略", check.title()));
         } else if run(check)? == Outcome::Failed {
@@ -38,14 +38,15 @@ mod tests {
     use crate::definition::dir_in_repository::DirInRepository;
 
     fn failures_when(failing: &[&str]) -> Vec<String> {
-        let check = |name| Check::new(name, &DirInRepository::root(), "");
+        let check = |name, dir: &str| Check::new(name, &DirInRepository::new(Path::new(dir)), "");
         let checks = [
-            check("整形"),
+            check("整形", ""),
             Check {
                 build_role: BuildRole::IsBuild,
-                ..check("ビルド")
+                ..check("ビルド", "")
             },
-            check("テスト").needing_build(),
+            check("lint", "").needing_build(),
+            check("lint", "b").needing_build(),
         ];
         let run = |check: &Check| {
             Ok(if failing.contains(&check.name) {
@@ -60,12 +61,15 @@ mod tests {
     #[test]
     fn every_check_runs_even_after_a_failure() {
         assert_eq!(failures_when(&[]), [""; 0]);
-        assert_eq!(failures_when(&["整形", "テスト"]), ["整形", "テスト"]);
+        assert_eq!(
+            failures_when(&["整形", "lint"]),
+            ["整形", "lint", "lint（b）"]
+        );
     }
 
     #[test]
     fn a_failed_build_skips_what_needs_it() {
-        let expected = ["ビルド", "テスト: ビルドに失敗したため省略"];
+        let expected = ["ビルド", "lint: ビルドに失敗したため省略"];
         assert_eq!(failures_when(&["ビルド"]), expected);
     }
 }

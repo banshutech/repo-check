@@ -38,7 +38,7 @@ mod tests {
             let checks = checks.iter().filter(|check| check.name == name);
             checks.map(|check| check.dir.as_path()).collect()
         };
-        assert_eq!(dirs("整形"), ["", "b", "c/fuzz"].map(Path::new));
+        assert_eq!(dirs("lint"), ["", "b", "c/fuzz"].map(Path::new));
         assert_eq!(dirs("テスト"), [""].map(Path::new));
     }
 

@@ -22,7 +22,7 @@ mod tests {
         let files = list_generated_files(&sample_repository::parse(files));
         let mut names: Vec<&str> = files.iter().map(|file| file.name.as_str()).collect();
         names.sort_unstable();
-        let expected = ["deny.toml", "rustfmt.toml"];
+        let expected = ["clippy.toml", "deny.toml", "rustfmt.toml"];
         assert_eq!(names, expected);
         let deny = files.iter().find(|file| file.name == "deny.toml");
         assert!(deny.is_some_and(|file| file.text.contains("crate = \"a\"")));

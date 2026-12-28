@@ -1,0 +1,32 @@
+avoid-breaking-exported-api = false
+check-private-items = true
+max-fn-params-bools = 1
+upper-case-acronyms-aggressive = true
+warn-unsafe-macro-metavars-in-private-macros = true
+standard-macro-braces = [
+    { name = "assert", brace = "(" },
+    { name = "assert_eq", brace = "(" },
+    { name = "assert_ne", brace = "(" },
+    { name = "debug_assert", brace = "(" },
+    { name = "debug_assert_eq", brace = "(" },
+    { name = "debug_assert_ne", brace = "(" },
+    { name = "panic", brace = "(" },
+    { name = "todo", brace = "(" },
+    { name = "unimplemented", brace = "(" },
+    { name = "unreachable", brace = "(" },
+]
+await-holding-invalid-types = [
+    { path = "tracing::span::Entered", reason = "`.instrument()` を使用してください。", allow-invalid = true },
+    { path = "tracing::span::EnteredSpan", reason = "`.instrument()` を使用してください。", allow-invalid = true },
+]
+disallowed-methods = [
+    { path = "core::iter::Iterator::for_each", reason = "`for` ループを使用してください。" },
+    { path = "std::panic::catch_unwind", reason = "パニックの原因を修正してください。" },
+    { path = "futures_util::future::FutureExt::catch_unwind", reason = "パニックの原因を修正してください。", allow-invalid = true },
+    { path = "futures_util::stream::StreamExt::catch_unwind", reason = "パニックの原因を修正してください。", allow-invalid = true },
+    { path = "std::sync::PoisonError::into_inner", reason = "ロック中に起きたパニックを無視せず、エラーとして扱ってください。" },
+    { path = "std::sync::PoisonError::get_ref", reason = "ロック中に起きたパニックを無視せず、エラーとして扱ってください。" },
+    { path = "std::sync::PoisonError::get_mut", reason = "ロック中に起きたパニックを無視せず、エラーとして扱ってください。" },
+    { path = "std::sync::Mutex::clear_poison", reason = "ロック中に起きたパニックを無視せず、エラーとして扱ってください。" },
+    { path = "std::sync::RwLock::clear_poison", reason = "ロック中に起きたパニックを無視せず、エラーとして扱ってください。" },
+]
