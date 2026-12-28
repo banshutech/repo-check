@@ -21,7 +21,8 @@
 <tr><td><a href="#hidden-item"><code>hidden-item</code></a></td><td>ほかのクレートの非公開の API（<code>__export</code>、<code>__internal</code>、<code>__macro</code>、<code>__private</code>、<code>__rt</code>、<code>_private</code> で始まる名前）を使わない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#doc-hidden">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#imported-variant"><code>imported-variant</code></a></td><td>enum のバリアントは <code>use</code> せず、<code>型::バリアント</code> と書く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/expressions.html#enum-literals">Rust Style Guide</a></td></tr>
 <tr><td><a href="#unordered-item"><code>unordered-item</code></a></td><td><code>extern crate</code>、<code>use</code>、<code>mod</code>、その他の順に並べる。<code>extern crate</code> と <code>mod</code> は、それぞれ名前順（rustfmt と同じ順）にする。<code>#[macro_use]</code> を付けたもの、マクロの呼び出し、同じファイルのマクロの <code>use</code> は、どこにあってもよい。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/items.html">Rust Style Guide</a></td></tr>
-<tr><th rowspan="1">モジュール</th><td><a href="#path-attribute"><code>path-attribute</code></a></td><td><code>#[path]</code> でファイルの場所を変えない。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/advice.html#modules">Rust Style Guide</a></td></tr>
+<tr><th rowspan="2">モジュール</th><td><a href="#path-attribute"><code>path-attribute</code></a></td><td><code>#[path]</code> でファイルの場所を変えない。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/advice.html#modules">Rust Style Guide</a></td></tr>
+<tr><td><a href="#inner-attribute"><code>inner-attribute</code></a></td><td><code>#![...]</code> は、ファイルの先頭にだけ書く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#attributes">Rust Style Guide</a></td></tr>
 </table>
 
 ## 全般
@@ -441,4 +442,26 @@ mod clock;
 
 ```rust
 mod windows_clock;
+```
+
+### inner-attribute
+
+`#![...]` は、ファイルの先頭にだけ書く。
+
+悪い例:
+
+```rust
+pub fn one() -> u8 {
+    #![inline]
+    1
+}
+```
+
+良い例:
+
+```rust
+#[inline]
+pub fn one() -> u8 {
+    1
+}
 ```

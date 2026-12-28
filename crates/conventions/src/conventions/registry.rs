@@ -25,4 +25,5 @@ pub const ALL: &[Convention] = &[
     Convention::new("imported-variant").for_files(imports::imported_variant::check),
     Convention::new("unordered-item").for_files(imports::unordered_item::check),
     Convention::new("path-attribute").for_files(modules::path_attribute::check),
+    Convention::new("inner-attribute").for_files(modules::inner_attribute::check),
 ];
