@@ -25,8 +25,9 @@ pub enum Borrow {
     Mutable,
 }
 
-pub struct Parameter {
+pub struct Parameter<'ast> {
     pub name: String,
+    pub ty: &'ast Type,
 }
 
 impl<'ast> Function<'ast> {
@@ -116,12 +117,13 @@ impl<'ast> Function<'ast> {
         typed.collect()
     }
 
-    pub fn named_parameters(&self) -> Vec<Parameter> {
+    pub fn named_parameters(&self) -> Vec<Parameter<'ast>> {
         let mut found = Vec::new();
         for typed in self.typed_parameters() {
             if let Pat::Ident(name) = &*typed.pat {
                 found.push(Parameter {
                     name: name.ident.to_string(),
+                    ty: &typed.ty,
                 });
             }
         }

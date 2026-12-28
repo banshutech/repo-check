@@ -40,4 +40,5 @@ pub const ALL: &[Convention] = &[
     Convention::new("into-parameter").for_files(functions::into_parameter::check),
     Convention::new("cloning-getter").for_files(functions::cloning_getter::check),
     Convention::new("borrowed-io").for_files(functions::borrowed_io::check),
+    Convention::new("hidden-clone").for_files(functions::hidden_clone::check),
 ];
