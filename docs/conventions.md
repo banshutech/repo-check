@@ -2,8 +2,9 @@
 
 <table>
 <tr><th>分類</th><th>規約</th><th>内容</th><th>根拠</th></tr>
-<tr><th rowspan="3">全般</th><td><a href="#syntax-error"><code>syntax-error</code></a></td><td>ファイルは UTF-8 で保存し、構文エラーのない状態にする。</td><td>独自</td></tr>
+<tr><th rowspan="4">全般</th><td><a href="#syntax-error"><code>syntax-error</code></a></td><td>ファイルは UTF-8 で保存し、構文エラーのない状態にする。</td><td>独自</td></tr>
 <tr><td><a href="#code-before-main"><code>code-before-main</code></a></td><td><code>main</code> の前後に、コードを自動で実行しない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#global-initialization">Google Rust Style Guide</a></td></tr>
+<tr><td><a href="#long-line"><code>long-line</code></a></td><td>1行は100文字以内にする。複数行の生文字列の中は数えない。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#indentation-and-line-width">Rust Style Guide</a></td></tr>
 <tr><td><a href="#trailing-space"><code>trailing-space</code></a></td><td>行末に空白を残さない。文字列の中も同じ。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#trailing-whitespace">Rust Style Guide</a></td></tr>
 </table>
 
@@ -44,6 +45,23 @@ fn start() {}
 fn main() {
     start();
 }
+```
+
+### long-line
+
+1行は100文字以内にする。複数行の生文字列の中は数えない。
+
+悪い例:
+
+```rust
+pub const MESSAGE: &str = "1行が長いと、横に動かさないと読めません。画面を分けて並べたときも、途中で切れてしまいます。だから、100文字を超える前に折り返します。読む人のためです。";
+```
+
+良い例:
+
+```rust
+pub const MESSAGE: &str = "1行が長いと、横に動かさないと読めません。\
+    画面を分けて並べたときも、途中で切れてしまいます。";
 ```
 
 ### trailing-space
