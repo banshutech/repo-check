@@ -1,4 +1,5 @@
 pub mod code_before_main;
+pub mod code_outside_rs_file;
 pub mod comment;
 pub mod comment_lint;
 pub mod disabled_code;
