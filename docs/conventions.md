@@ -12,6 +12,7 @@
 <tr><td><a href="#invisible-character"><code>invisible-character</code></a></td><td>見えない文字を使わない。文字列には、<code>\u{200D}</code> のようなエスケープで書く。文字列の中のタブは <code>\t</code> と書く。全角空白、直前の文字の形を選ぶ異体字セレクタ（絵文字の U+FE0F など）、絵文字をつなぐ U+200D は除く。</td><td><a href="https://google.github.io/styleguide/rustguide.html#formatting-other">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#long-line"><code>long-line</code></a></td><td>1行は100文字以内にする。複数行の生文字列の中は数えない。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#indentation-and-line-width">Rust Style Guide</a></td></tr>
 <tr><td><a href="#trailing-space"><code>trailing-space</code></a></td><td>行末に空白を残さない。文字列の中も同じ。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#trailing-whitespace">Rust Style Guide</a></td></tr>
+<tr><th rowspan="1">インポート</th><td><a href="#nested-import"><code>nested-import</code></a></td><td><code>use</code> の <code>{}</code> の中にパスを書かない。<code>use</code> を <code>{}</code> で始めない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#use-statement">Google Rust Style Guide</a></td></tr>
 </table>
 
 ## 全般
@@ -222,4 +223,23 @@ b";
 ```rust
 pub const TEXT: &str = "a\x20
 b";
+```
+
+## インポート
+
+### nested-import
+
+`use` の `{}` の中にパスを書かない。`use` を `{}` で始めない。
+
+悪い例:
+
+```rust
+use std::{collections::HashMap, fmt};
+```
+
+良い例:
+
+```rust
+use std::collections::HashMap;
+use std::fmt;
 ```

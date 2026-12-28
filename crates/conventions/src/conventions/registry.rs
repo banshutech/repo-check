@@ -1,5 +1,5 @@
 use super::convention::Convention;
-use super::general;
+use super::{general, imports};
 
 pub const SYNTAX_ERROR: &str = "syntax-error";
 
@@ -14,4 +14,5 @@ pub const ALL: &[Convention] = &[
     Convention::new("invisible-character").for_files(general::invisible_character::check),
     Convention::new("long-line").for_files(general::long_line::check),
     Convention::new("trailing-space").for_files(general::trailing_space::check),
+    Convention::new("nested-import").for_files(imports::nested_import::check),
 ];
