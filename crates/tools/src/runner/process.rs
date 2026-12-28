@@ -6,7 +6,7 @@ use std::process::Command;
 
 const CONFUSES_CARGO_MACHETE: &str = "CARGO_PKG_NAME";
 
-const IGNORED_VARIABLES: &[&str] = &["GITLEAKS_CONFIG", "GITLEAKS_CONFIG_TOML"];
+const IGNORED_VARIABLES: &[&str] = &["GITLEAKS_CONFIG", "GITLEAKS_CONFIG_TOML", "SHELLCHECK_OPTS"];
 
 pub fn run(check: &Check, root: &Path) -> Result<Outcome, Error> {
     let start_error = |source| Error::Start {
@@ -76,7 +76,7 @@ mod tests {
 
     #[test]
     fn variables_that_change_the_result_are_ignored() {
-        assert!(is_ignored("GITLEAKS_CONFIG") && is_ignored("RUSTFLAGS"));
+        assert!(is_ignored("SHELLCHECK_OPTS") && is_ignored("RUSTFLAGS"));
         assert!(is_ignored("CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS"));
         assert!(is_ignored("CARGO_ENCODED_RUSTDOCFLAGS"));
         assert!(!is_ignored("PATH") && !is_ignored("CARGO_TARGET_DIR"));
