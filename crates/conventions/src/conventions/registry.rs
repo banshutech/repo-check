@@ -5,6 +5,7 @@ pub const SYNTAX_ERROR: &str = "syntax-error";
 
 pub const ALL: &[Convention] = &[
     Convention::new(SYNTAX_ERROR),
+    Convention::new("comment").for_files(general::comment::check),
     Convention::new("lint-suppression").for_files(general::lint_suppression::check),
     Convention::new("disabled-code").for_files(general::disabled_code::check),
     Convention::new("ignored-test").for_files(general::ignored_test::check),
