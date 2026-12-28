@@ -56,6 +56,8 @@ pub const ALL: &[Convention] = &[
     Convention::new("missing-error-copy").for_files(errors::missing_error_copy::check),
     Convention::new("plain-error-type").for_files(errors::plain_error_type::check),
     Convention::new("unsendable-error").for_files(errors::unsendable_error::check),
+    Convention::new("misformatted-error-message")
+        .for_files(errors::misformatted_error_message::check),
     Convention::new("missing-error-derive").for_files(errors::missing_error_derive::check),
     Convention::new("source-in-error-message").for_files(errors::source_in_error_message::check),
 ];
