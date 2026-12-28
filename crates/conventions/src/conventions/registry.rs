@@ -1,5 +1,5 @@
 use super::convention::Convention;
-use super::{general, imports};
+use super::{general, imports, modules};
 
 pub const SYNTAX_ERROR: &str = "syntax-error";
 
@@ -24,4 +24,5 @@ pub const ALL: &[Convention] = &[
     Convention::new("hidden-item").for_files(imports::hidden_item::check),
     Convention::new("imported-variant").for_files(imports::imported_variant::check),
     Convention::new("unordered-item").for_files(imports::unordered_item::check),
+    Convention::new("path-attribute").for_files(modules::path_attribute::check),
 ];
