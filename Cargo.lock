@@ -29,6 +29,7 @@ dependencies = [
  "repository",
  "syn",
  "testing",
+ "toml",
 ]
 
 [[package]]
