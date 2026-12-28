@@ -1,16 +1,15 @@
 use crate::syntax::{ParsedFile, tokens};
+use crate::text_width;
 use crate::violation::Violation;
 use proc_macro2::{LineColumn, Literal};
 use repository::LineNumber;
-
-const LIMIT: usize = 100;
 
 pub fn check(file: &ParsedFile<'_>) -> Vec<Violation> {
     let mut raw_texts = tokens::literals(file.tokens.clone());
     raw_texts.retain(|literal| tokens::is_raw(literal) && has_line_break(literal));
     let mut violations = Vec::new();
     for (index, line) in file.text.lines().enumerate() {
-        if fits(line) {
+        if text_width::fits(line) {
             continue;
         }
         let number = LineNumber::from_index(index);
@@ -24,16 +23,12 @@ pub fn check(file: &ParsedFile<'_>) -> Vec<Violation> {
                 outside.push(character);
             }
         }
-        if !fits(&outside) {
+        if !text_width::fits(&outside) {
             let message = "1行が100文字を超えています。改行してください。";
             violations.push(file.violation_on_line(number, message));
         }
     }
     violations
-}
-
-fn fits(line: &str) -> bool {
-    line.chars().count() <= LIMIT
 }
 
 fn has_line_break(literal: &Literal) -> bool {

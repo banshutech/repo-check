@@ -13,5 +13,6 @@ mod report_entry;
 mod sample_report;
 mod sources;
 mod syntax;
+mod text_width;
 mod version_sort;
 mod violation;
