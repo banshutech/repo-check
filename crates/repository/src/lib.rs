@@ -16,5 +16,6 @@ mod manifest;
 pub mod relative_path;
 mod repository;
 mod target_table;
+pub mod test_names;
 mod text_file;
 mod toml_file;

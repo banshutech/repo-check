@@ -74,6 +74,30 @@ pub fn contains(attributes: &[Attribute], name: &str) -> bool {
         .any(|meta| rust_path::path_is(meta.path(), name))
 }
 
+pub fn has_third_party(attributes: &[Attribute]) -> bool {
+    let built_in = [
+        "allow",
+        "automatically_derived",
+        "cfg",
+        "deny",
+        "deprecated",
+        "doc",
+        "expect",
+        "forbid",
+        "macro_use",
+        "no_implicit_prelude",
+        "path",
+        "rustfmt::skip",
+        "warn",
+    ];
+    let is_built_in = |meta: &Meta| {
+        built_in
+            .iter()
+            .any(|name| rust_path::path_is(meta.path(), name))
+    };
+    !expand(attributes).iter().all(is_built_in)
+}
+
 pub fn derived_traits(attributes: &[Attribute]) -> Vec<Path> {
     let mut found = Vec::new();
     for meta in expand(attributes) {
@@ -113,5 +137,19 @@ mod tests {
             attributes("#[cfg_attr(a, cfg_attr(b, must_use), derive(x::Y))] struct S;");
         assert!(contains(&attributes, "must_use") && !contains(&attributes, "cfg_attr"));
         assert!(derives_any(&attributes, &["X", "Y"]) && !derives_any(&attributes, &["x"]));
+    }
+
+    #[test]
+    fn attributes_of_other_crates_are_foreign() {
+        assert!(has_third_party(&attributes("#[wasm_bindgen] struct S;")));
+        assert!(!has_third_party(&attributes(
+            "#[cfg(unix)] #[deprecated] #[rustfmt::skip] struct S;"
+        )));
+        assert!(has_third_party(&attributes(
+            "#[cfg_attr(unix, wasm_bindgen)] struct S;"
+        )));
+        assert!(!has_third_party(&attributes(
+            "#[cfg_attr(unix, deprecated)] struct S;"
+        )));
     }
 }

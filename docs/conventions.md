@@ -1,5 +1,12 @@
 # Rust コーディング規約
 
+「テストコードは除く」と書いた規約は、次のコードを検査しない。
+
+- `#[cfg(test)]` を付けた `mod`、関数、型、`impl` など。`#[cfg(feature = "slow-test")]` のように、下の単語が入った feature を条件にしたものも同じ
+- `#[test]` や `#[rstest]` のような、テストの属性を付けた関数
+- `tests` と `benches` にあるファイル
+- パスのどこかのフォルダ名に `test`、`tests`、`testing`、`bench`、`benches`、`benchmark`、`benchmarks`、`fuzz` のどれかの単語が入ったパッケージ（`crates/test-helper`、`testing/app` など）
+
 <table>
 <tr><th>分類</th><th>規約</th><th>内容</th><th>根拠</th></tr>
 <tr><th rowspan="10">全般</th><td><a href="#syntax-error"><code>syntax-error</code></a></td><td>ファイルは UTF-8 で保存し、構文エラーのない状態にする。</td><td>独自</td></tr>
@@ -21,10 +28,13 @@
 <tr><td><a href="#hidden-item"><code>hidden-item</code></a></td><td>ほかのクレートの非公開の API（<code>__export</code>、<code>__internal</code>、<code>__macro</code>、<code>__private</code>、<code>__rt</code>、<code>_private</code> で始まる名前）を使わない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#doc-hidden">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#imported-variant"><code>imported-variant</code></a></td><td>enum のバリアントは <code>use</code> せず、<code>型::バリアント</code> と書く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/expressions.html#enum-literals">Rust Style Guide</a></td></tr>
 <tr><td><a href="#unordered-item"><code>unordered-item</code></a></td><td><code>extern crate</code>、<code>use</code>、<code>mod</code>、その他の順に並べる。<code>extern crate</code> と <code>mod</code> は、それぞれ名前順（rustfmt と同じ順）にする。<code>#[macro_use]</code> を付けたもの、マクロの呼び出し、同じファイルのマクロの <code>use</code> は、どこにあってもよい。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/items.html">Rust Style Guide</a></td></tr>
-<tr><th rowspan="3">モジュール</th><td><a href="#prelude-module"><code>prelude-module</code></a></td><td><code>*</code> でまとめて <code>use</code> してもらうための <code>prelude</code> モジュールを作らない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#glob-imports">Google Rust Style Guide</a></td></tr>
+<tr><th rowspan="4">モジュール</th><td><a href="#code-in-parent-module"><code>code-in-parent-module</code></a></td><td>子モジュールを持つモジュールには、<code>mod 名前;</code> と <code>pub use</code> だけを書く。<code>mod 名前 { ... }</code> は、<code>#[cxx::bridge]</code> のようなマクロが付くときだけ使える。クレートのルートには、<code>extern crate</code>、マクロの呼び出し、<code>main</code> 関数、手続きマクロの関数も書け、関数があるときは <code>use</code> も書ける。テストコードは除く。</td><td><a href="https://google.github.io/styleguide/rustguide.html#non-leaf-modules">Google Rust Style Guide</a></td></tr>
+<tr><td><a href="#prelude-module"><code>prelude-module</code></a></td><td><code>*</code> でまとめて <code>use</code> してもらうための <code>prelude</code> モジュールを作らない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#glob-imports">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#path-attribute"><code>path-attribute</code></a></td><td><code>#[path]</code> でファイルの場所を変えない。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/advice.html#modules">Rust Style Guide</a></td></tr>
 <tr><td><a href="#inner-attribute"><code>inner-attribute</code></a></td><td><code>#![...]</code> は、ファイルの先頭にだけ書く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#attributes">Rust Style Guide</a></td></tr>
 </table>
+
+例の中の `// file:` と `# file:` は、ファイルの区切りを表す。
 
 ## 全般
 
@@ -427,6 +437,34 @@ mod shapes;
 ```
 
 ## モジュール
+
+### code-in-parent-module
+
+子モジュールを持つモジュールには、`mod 名前;` と `pub use` だけを書く。`mod 名前 { ... }` は、`#[cxx::bridge]` のようなマクロが付くときだけ使える。クレートのルートには、`extern crate`、マクロの呼び出し、`main` 関数、手続きマクロの関数も書け、関数があるときは `use` も書ける。テストコードは除く。
+
+悪い例:
+
+```rust
+// file: src/shapes.rs
+pub use circle::Circle;
+
+mod circle;
+
+pub fn diameter(circle: &Circle) -> f64 {
+    circle.radius * 2.0
+}
+```
+
+良い例:
+
+```rust
+// file: src/shapes.rs
+pub use area::circle_area;
+pub use circle::Circle;
+
+mod area;
+mod circle;
+```
 
 ### prelude-module
 

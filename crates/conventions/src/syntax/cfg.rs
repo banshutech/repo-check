@@ -1,5 +1,6 @@
 use super::{attributes, tokens};
 use proc_macro2::{Span, TokenStream, TokenTree};
+use repository::test_names;
 
 pub struct Condition {
     pub text: String,
@@ -29,6 +30,20 @@ impl Condition {
             Some("any") => self.operands.iter().any(Self::is_always_true),
             Some("not") => self.operands.iter().any(Self::is_never_true),
             _ => self.text == "true",
+        }
+    }
+
+    pub fn holds_only_in_tests(&self) -> bool {
+        match self.operator.as_deref() {
+            Some("all") => self.operands.iter().any(Self::holds_only_in_tests),
+            Some("any") => {
+                !self.operands.is_empty() && self.operands.iter().all(Self::holds_only_in_tests)
+            }
+            Some(_) => false,
+            None => match self.text.strip_prefix("feature=") {
+                Some(feature) => test_names::is_test_feature(feature.trim_matches('"')),
+                None => self.text == "test",
+            },
         }
     }
 }
@@ -159,6 +174,30 @@ mod tests {
             "not(any())",
         ] {
             assert!(!condition(text).is_never_true(), "{text}");
+        }
+    }
+
+    #[test]
+    fn knows_which_conditions_hold_only_in_tests() {
+        let holds = |text: &str| condition(text).holds_only_in_tests();
+        for text in [
+            "test",
+            "feature = \"slow-test\"",
+            "all(unix, test)",
+            "any(test, feature = \"slow-test\")",
+        ] {
+            assert!(holds(text), "{text}");
+        }
+        for text in [
+            "unix",
+            "feature = \"std\"",
+            "target = \"slow-test\"",
+            "all(unix)",
+            "any(test, unix)",
+            "any()",
+            "not(test)",
+        ] {
+            assert!(!holds(text), "{text}");
         }
     }
 }

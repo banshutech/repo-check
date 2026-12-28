@@ -1,9 +1,11 @@
 use crate::conventions;
 use crate::report_entry::ReportEntry;
+use crate::sources::SourceIndex;
 use crate::syntax::{ParsedFile, SyntaxTree};
 use crate::violation::Violation;
 use proc_macro2::Span;
 use repository::{LineNumber, Repository, TextFile};
+use std::collections::BTreeMap;
 
 #[derive(Debug)]
 pub struct Report {
@@ -14,14 +16,21 @@ impl Report {
     #[must_use]
     pub fn new(repository: &Repository) -> Self {
         let mut syntax_errors = toml_and_encoding_errors(repository);
-        let mut entries = Vec::new();
-        for file in repository.rust_files.values() {
+        let mut trees = BTreeMap::new();
+        for (path, file) in &repository.rust_files {
             match SyntaxTree::parse(&file.text) {
-                Ok(tree) => entries.extend(check_file(&ParsedFile::new(file, &tree))),
+                Ok(tree) => {
+                    trees.insert(path.as_path(), tree);
+                }
                 Err(error) => syntax_errors.push(syntax_error(file, &error)),
             }
         }
-        entries.extend(label(syntax_errors, conventions::SYNTAX_ERROR));
+        let index = SourceIndex::new(repository, &trees);
+        let mut entries = label(syntax_errors, conventions::SYNTAX_ERROR);
+        for (path, tree) in &trees {
+            let file = &repository.rust_files[*path];
+            entries.extend(check_file(&ParsedFile::new(file, tree, &index)));
+        }
         entries.sort();
         entries.dedup();
         Self { entries }
