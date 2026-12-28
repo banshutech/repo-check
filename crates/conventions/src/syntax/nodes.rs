@@ -3,10 +3,10 @@ use syn::punctuated::Punctuated;
 use syn::visit::{self, Visit};
 use syn::{
     Attribute, Block, BoundLifetimes, ConstParam, Expr, ExprBinary, ExprCall, ExprField,
-    ExprForLoop, ExprMethodCall, ExprPath, ExprRange, Field, File, ImplItemType, ItemConst,
-    ItemEnum, ItemFn, ItemForeignMod, ItemImpl, ItemMacro, ItemMod, ItemStatic, ItemStruct,
-    ItemTrait, ItemType, ItemUnion, ItemUse, Macro, PatIdent, Path, Token, TraitItemConst, Type,
-    TypeParamBound, UseRename,
+    ExprForLoop, ExprIf, ExprIndex, ExprMethodCall, ExprPath, ExprRange, ExprWhile, Field, File,
+    ImplItemType, ItemConst, ItemEnum, ItemFn, ItemForeignMod, ItemImpl, ItemMacro, ItemMod,
+    ItemStatic, ItemStruct, ItemTrait, ItemType, ItemUnion, ItemUse, Macro, PatIdent, Path, Token,
+    TraitItemConst, Type, TypeParamBound, UseRename,
 };
 
 macro_rules! define_nodes {
@@ -45,8 +45,10 @@ define_nodes! {
     field_accesses: visit_expr_field(ExprField);
     for_loops: visit_expr_for_loop(ExprForLoop);
     free_functions: visit_item_fn(ItemFn);
+    ifs: visit_expr_if(ExprIf);
     impl_types: visit_impl_item_type(ImplItemType);
     impls: visit_item_impl(ItemImpl);
+    indexes: visit_expr_index(ExprIndex);
     lifetime_binders: visit_bound_lifetimes(BoundLifetimes);
     macro_calls: visit_macro(Macro);
     macro_items: visit_item_macro(ItemMacro);
@@ -63,6 +65,7 @@ define_nodes! {
     types: visit_type(Type);
     unions: visit_item_union(ItemUnion);
     uses: visit_item_use(ItemUse);
+    whiles: visit_expr_while(ExprWhile);
 }
 
 impl<'ast> Nodes<'ast> {
