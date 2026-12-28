@@ -38,6 +38,12 @@ impl RustPath {
         self.names.iter().eq(path.split("::"))
     }
 
+    pub fn ends_with(&self, path: &str) -> bool {
+        let wanted: Vec<&str> = path.split("::").collect();
+        let start = self.names.len().checked_sub(wanted.len());
+        start.is_some_and(|start| self.names[start..] == wanted)
+    }
+
     pub fn is_in_this_crate(&self) -> bool {
         matches!(self.root(), "crate" | "self" | "super" | "Self")
     }
@@ -69,6 +75,14 @@ mod tests {
 
     fn path(text: &str) -> RustPath {
         RustPath::new(&syn::parse_str(text).expect("the text is a path"))
+    }
+
+    #[test]
+    fn whole_names_are_compared() {
+        assert!(path("a::r#type").is("a::type") && !path("a::b").is("b"));
+        assert!(path("a::b::c").ends_with("b::c") && !path("a::bc").ends_with("c"));
+        assert!(!path("c").ends_with("b::c"));
+        assert_eq!(path("a::b").to_string(), "a::b");
     }
 
     #[test]
