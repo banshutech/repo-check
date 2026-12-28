@@ -30,6 +30,10 @@ impl RustPath {
         self.names.first().map_or("", String::as_str)
     }
 
+    pub fn last(&self) -> &str {
+        self.names.last().map_or("", String::as_str)
+    }
+
     pub fn is(&self, path: &str) -> bool {
         self.names.iter().eq(path.split("::"))
     }
