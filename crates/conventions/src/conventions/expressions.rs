@@ -5,3 +5,4 @@ pub mod replace_on_literal;
 pub mod tuple_index;
 pub mod unparenthesized_range;
 pub mod untyped_let;
+pub mod weak_memory_ordering;

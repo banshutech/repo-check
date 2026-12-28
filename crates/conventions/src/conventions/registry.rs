@@ -68,4 +68,5 @@ pub const ALL: &[Convention] = &[
     Convention::new("replace-on-literal").for_files(expressions::replace_on_literal::check),
     Convention::new("borrowed-comparison").for_files(expressions::borrowed_comparison::check),
     Convention::new("unparenthesized-range").for_files(expressions::unparenthesized_range::check),
+    Convention::new("weak-memory-ordering").for_files(expressions::weak_memory_ordering::check),
 ];
