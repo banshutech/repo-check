@@ -3,10 +3,10 @@ use syn::punctuated::Punctuated;
 use syn::visit::{self, Visit};
 use syn::{
     Attribute, Block, BoundLifetimes, ConstParam, Expr, ExprBinary, ExprCall, ExprField,
-    ExprForLoop, ExprIf, ExprIndex, ExprMethodCall, ExprPath, ExprRange, ExprWhile, Field, File,
-    ImplItemType, ItemConst, ItemEnum, ItemFn, ItemForeignMod, ItemImpl, ItemMacro, ItemMod,
-    ItemStatic, ItemStruct, ItemTrait, ItemType, ItemUnion, ItemUse, Macro, PatIdent, Path, Token,
-    TraitItemConst, Type, TypeParamBound, UseRename,
+    ExprForLoop, ExprIf, ExprIndex, ExprLet, ExprMatch, ExprMethodCall, ExprPath, ExprRange,
+    ExprWhile, Field, File, ImplItemType, ItemConst, ItemEnum, ItemFn, ItemForeignMod, ItemImpl,
+    ItemMacro, ItemMod, ItemStatic, ItemStruct, ItemTrait, ItemType, ItemUnion, ItemUse, Local,
+    Macro, PatIdent, Path, Token, TraitItemConst, Type, TypeParamBound, UseRename,
 };
 
 macro_rules! define_nodes {
@@ -49,9 +49,12 @@ define_nodes! {
     impl_types: visit_impl_item_type(ImplItemType);
     impls: visit_item_impl(ItemImpl);
     indexes: visit_expr_index(ExprIndex);
+    let_expressions: visit_expr_let(ExprLet);
+    let_statements: visit_local(Local);
     lifetime_binders: visit_bound_lifetimes(BoundLifetimes);
     macro_calls: visit_macro(Macro);
     macro_items: visit_item_macro(ItemMacro);
+    matches: visit_expr_match(ExprMatch);
     method_calls: visit_expr_method_call(ExprMethodCall);
     modules: visit_item_mod(ItemMod);
     paths: visit_path(Path);
