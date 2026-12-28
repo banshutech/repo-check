@@ -29,7 +29,8 @@ pub fn parse_files(text: &str) -> Vec<Sample> {
     files
 }
 
-fn unindent(text: &str) -> String {
+#[must_use]
+pub fn unindent(text: &str) -> String {
     if !text.starts_with("\n ") {
         return text.to_owned();
     }

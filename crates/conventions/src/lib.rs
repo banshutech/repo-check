@@ -10,5 +10,6 @@ mod report;
 mod report_entry;
 #[cfg(test)]
 mod sample_report;
+mod sources;
 mod syntax;
 mod violation;
