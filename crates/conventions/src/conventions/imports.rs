@@ -5,3 +5,4 @@ pub mod hidden_item;
 pub mod imported_variant;
 pub mod nested_import;
 pub mod unordered_item;
+pub mod unqualified_function;

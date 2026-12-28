@@ -17,6 +17,7 @@ pub const ALL: &[Convention] = &[
     Convention::new("glob-import").for_files(imports::glob_import::check),
     Convention::new("glob-re-export").for_files(imports::glob_re_export::check),
     Convention::new("nested-import").for_files(imports::nested_import::check),
+    Convention::new("unqualified-function").for_files(imports::unqualified_function::check),
     Convention::new("full-path").for_files(imports::full_path::check),
     Convention::new("hidden-item").for_files(imports::hidden_item::check),
     Convention::new("imported-variant").for_files(imports::imported_variant::check),
