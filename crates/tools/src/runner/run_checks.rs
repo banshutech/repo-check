@@ -35,7 +35,7 @@ mod tests {
     #[test]
     fn every_check_runs_even_after_a_failure() {
         let check = |name, dir: &str| Check::new(name, &DirInRepository::new(Path::new(dir)), "");
-        let checks = [check("整形", ""), check("整形", "b"), check("秘密情報", "")];
+        let checks = [check("整形", ""), check("整形", "b"), check("ビルド", "")];
         let failures_when = |failing: &str| {
             let run = |check: &Check| {
                 Ok(if check.name == failing {

@@ -48,6 +48,15 @@ fn package(lib: &str) -> TempDir {
     root
 }
 
+fn lock(root: &Path) {
+    let mut command = Command::new("cargo");
+    let status = command
+        .args(["generate-lockfile", "--offline"])
+        .current_dir(root)
+        .status();
+    assert!(status.expect("cargo is installed").success());
+}
+
 fn run(root: &Path, args: &[&str]) -> Run {
     let output = Command::new(env!("CARGO_BIN_EXE_repo-check"))
         .args(args)
@@ -73,6 +82,8 @@ fn a_repository_without_problems_exits_with_0() {
     let excluded = MANIFEST.replace("\"a\"", "\"c\"");
     testing::write_file(root.path(), "c/Cargo.toml", &excluded);
     testing::write_file(root.path(), "c/src/lib.rs", "pub const TWO: u8 = 2;\n");
+    testing::write_file(root.path(), ".gitignore", "/target\n");
+    lock(root.path());
     let run = run(root.path(), &[]);
     assert_eq!(run.code, Some(0), "{}", run.stderr);
     let message = "すべて成功しました。\n";
@@ -95,6 +106,7 @@ fn settings_and_variables_do_not_hide_problems() {
 "#
     );
     let root = package(&code);
+    testing::write_file(root.path(), ".gitignore", "/target\n");
     testing::write_file(
         root.path(),
         ".gitleaks.toml",
@@ -107,6 +119,7 @@ fn settings_and_variables_do_not_hide_problems() {
         "rustfmt.toml",
         "disable_all_formatting = true\n",
     );
+    lock(root.path());
     let run = run(root.path(), &[]);
     let expected = ["- コーディング規約: 1 件", "- 整形", "- 秘密情報"];
     assert_eq!(run.failures(), expected, "{}", run.stderr);
@@ -138,7 +151,7 @@ fn every_check_runs_and_the_failures_are_listed_at_the_end() {
     let run = run(root.path(), &[]);
     let summary = "2 個のファイルに、コーディング規約の違反はありません。\n";
     assert!(run.stderr.starts_with(summary), "{}", run.stderr);
-    assert_eq!(run.failures(), ["- 整形"]);
+    assert_eq!(run.failures(), ["- 整形", "- ビルド"]);
     assert_eq!(run.code, Some(1));
 }
 

@@ -3,8 +3,9 @@ use crate::{gitleaks, rust};
 use repository::Repository;
 
 pub fn list_checks(repository: &Repository) -> Vec<Check> {
-    let mut checks = rust::checks::list_checks(repository);
+    let mut checks = rust::checks::list_format_checks(repository);
     checks.push(gitleaks::check());
+    checks.extend(rust::checks::list_checks(repository));
     checks
 }
 
@@ -15,7 +16,7 @@ mod tests {
     use std::path::Path;
 
     #[test]
-    fn checks_every_workspace() {
+    fn checks_every_workspace_and_builds_the_root() {
         let files = r#"
             # file: Cargo.toml
             [workspace]
@@ -38,5 +39,20 @@ mod tests {
             checks.map(|check| check.dir.as_path()).collect()
         };
         assert_eq!(dirs("整形"), ["", "b", "c/fuzz"].map(Path::new));
+        assert_eq!(dirs("ビルド"), [""].map(Path::new));
+    }
+
+    #[test]
+    fn programs_run_only_when_there_is_something_to_check() {
+        let programs = |path: &str| -> Vec<String> {
+            let checks = list_checks(&sample_repository::with_files(&[path])).into_iter();
+            let mut programs: Vec<String> = checks.map(|check| check.program).collect();
+            programs.retain(|program| program != "gitleaks");
+            programs.dedup();
+            programs
+        };
+        assert_eq!(programs("README.md"), [""; 0]);
+        assert_eq!(programs("src/lib.rs"), ["cargo"]);
+        assert_eq!(programs("a/Cargo.toml"), ["cargo"]);
     }
 }
