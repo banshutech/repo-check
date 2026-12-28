@@ -24,7 +24,7 @@ pub enum BuildRole {
 
 #[derive(Debug, Clone, Copy)]
 pub enum SuccessCondition {
-    ExitCode,
+    ExitCodes(&'static [i32]),
     Judge(fn(&Output, &Path) -> Outcome),
 }
 
@@ -44,7 +44,7 @@ impl Check {
             arguments: split_arguments(arguments),
             lint_arguments: Vec::new(),
             build_role: BuildRole::Independent,
-            success_condition: SuccessCondition::ExitCode,
+            success_condition: SuccessCondition::ExitCodes(&[0]),
             variables: Vec::new(),
         }
     }
