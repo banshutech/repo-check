@@ -9,6 +9,7 @@ pub mod attributes;
 pub mod cfg;
 pub mod clone_methods;
 mod declared_non_type_names;
+pub mod error_types;
 mod function;
 pub mod impls;
 pub mod imports;
