@@ -2,7 +2,8 @@
 
 <table>
 <tr><th>分類</th><th>規約</th><th>内容</th><th>根拠</th></tr>
-<tr><th rowspan="6">全般</th><td><a href="#syntax-error"><code>syntax-error</code></a></td><td>ファイルは UTF-8 で保存し、構文エラーのない状態にする。</td><td>独自</td></tr>
+<tr><th rowspan="7">全般</th><td><a href="#syntax-error"><code>syntax-error</code></a></td><td>ファイルは UTF-8 で保存し、構文エラーのない状態にする。</td><td>独自</td></tr>
+<tr><td><a href="#ignored-test"><code>ignored-test</code></a></td><td><code>#[ignore]</code> でテストを無効にしない。<code>cfg_attr</code> で条件を付けても同じ。</td><td>独自</td></tr>
 <tr><td><a href="#code-before-main"><code>code-before-main</code></a></td><td><code>main</code> の前後に、コードを自動で実行しない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#global-initialization">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#unstable-feature"><code>unstable-feature</code></a></td><td>Rust の unstable な機能を使わない。stable の rustc が見逃す <code>#![cfg_attr(nightly, feature(...))]</code> も同じ。</td><td><a href="https://google.github.io/styleguide/rustguide.html#unstable-features">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#invisible-character"><code>invisible-character</code></a></td><td>見えない文字を使わない。文字列には、<code>\u{200D}</code> のようなエスケープで書く。文字列の中のタブは <code>\t</code> と書く。全角空白、直前の文字の形を選ぶ異体字セレクタ（絵文字の U+FE0F など）、絵文字をつなぐ U+200D は除く。</td><td><a href="https://google.github.io/styleguide/rustguide.html#formatting-other">Google Rust Style Guide</a></td></tr>
@@ -26,6 +27,29 @@ fn main( {}
 
 ```rust
 fn main() {}
+```
+
+### ignored-test
+
+`#[ignore]` でテストを無効にしない。`cfg_attr` で条件を付けても同じ。
+
+悪い例:
+
+```rust
+#[test]
+#[ignore]
+fn adds() {
+    assert_eq!(1 + 1, 2);
+}
+```
+
+良い例:
+
+```rust
+#[test]
+fn adds() {
+    assert_eq!(1 + 1, 2);
+}
 ```
 
 ### code-before-main
