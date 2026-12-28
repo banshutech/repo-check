@@ -21,8 +21,13 @@ pub fn is_cargo_config(path: &Path) -> bool {
 }
 
 #[must_use]
+pub fn is_python_project(path: &Path) -> bool {
+    path.file_name() == Some(OsStr::new("pyproject.toml"))
+}
+
+#[must_use]
 pub fn is_checked_toml(path: &Path) -> bool {
-    is_manifest(path) || is_cargo_config(path)
+    is_manifest(path) || is_cargo_config(path) || is_python_project(path)
 }
 
 #[cfg(test)]
@@ -34,6 +39,7 @@ mod tests {
         assert!(is_cargo_config(Path::new("a/.cargo/config.toml")));
         assert!(!is_cargo_config(Path::new("config.toml")));
         assert!(is_manifest(Path::new("a/Cargo.toml")) && is_rust(Path::new("a/b.rs")));
+        assert!(is_python_project(Path::new("a/pyproject.toml")));
         assert!(!is_manifest(Path::new("a/MyCargo.toml")) && !is_rust(Path::new("rs")));
     }
 }

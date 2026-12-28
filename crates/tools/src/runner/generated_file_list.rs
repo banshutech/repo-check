@@ -1,9 +1,10 @@
 use crate::definition::generated_file::GeneratedFile;
-use crate::{github_actions, rust};
+use crate::{github_actions, python, rust};
 use repository::Repository;
 
 pub fn list_generated_files(repository: &Repository) -> Vec<GeneratedFile> {
     let mut files = vec![github_actions::no_settings()];
+    files.extend(python::checks::list_generated_files(repository));
     files.extend(rust::checks::list_generated_files(repository));
     files
 }
@@ -20,6 +21,8 @@ mod tests {
             [package]
             name = "a"
             license = "MIT"
+            # file: py/pyproject.toml
+            # file: py/a.py
         "#;
         let files = list_generated_files(&sample_repository::parse(files));
         let mut names: Vec<&str> = files.iter().map(|file| file.name.as_str()).collect();
@@ -28,6 +31,8 @@ mod tests {
             "actionlint.yaml",
             "clippy.toml",
             "deny.toml",
+            "ruff-1-py/files.txt",
+            "ruff-1-py/pyproject.toml",
             "rustfmt.toml",
         ];
         assert_eq!(names, expected);
