@@ -1,13 +1,20 @@
+pub use cargo_target::{CargoTarget, TargetKind};
 pub use error::Error;
 pub use line_number::LineNumber;
+pub use manifest::Manifest;
 pub use repository::Repository;
+pub use target_table::TargetTable;
 pub use text_file::TextFile;
-pub use toml_file::TomlSyntaxError;
+pub use toml_file::{TomlFile, TomlSyntaxError};
 
+mod cargo_target;
 mod error;
 pub mod file_names;
 pub mod git;
 mod line_number;
+mod manifest;
+pub mod relative_path;
 mod repository;
+mod target_table;
 mod text_file;
 mod toml_file;
