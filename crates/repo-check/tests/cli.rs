@@ -71,6 +71,7 @@ fn run(root: &Path, args: &[&str]) -> Run {
         .args(args)
         .current_dir(root)
         .env_remove("CARGO_TARGET_DIR")
+        .env("CARGO_TERM_COLOR", "always")
         .envs(LOOSENING_VARIABLES)
         .output()
         .expect("the program is built");
@@ -83,7 +84,7 @@ fn run(root: &Path, args: &[&str]) -> Run {
 
 #[test]
 fn a_repository_without_problems_exits_with_0() {
-    let root = package("pub use other::ONE;\n");
+    let root = package("pub use other::ONE;\n\npub const LOW: i8 = u16::MAX as i8;\n");
     let manifest = format!("{MANIFEST}{TABLES}");
     testing::write_file(root.path(), "Cargo.toml", &manifest);
     testing::write_file(root.path(), "b/Cargo.toml", LIBRARY);
@@ -92,6 +93,8 @@ fn a_repository_without_problems_exits_with_0() {
     testing::write_file(root.path(), "c/Cargo.toml", &excluded);
     testing::write_file(root.path(), "c/src/lib.rs", "pub const TWO: u8 = 2;\n");
     lock(&root.path().join("c"));
+    let config = "[build]\nwarnings = \"deny\"\n";
+    testing::write_file(root.path(), ".cargo/config.toml", config);
     testing::write_file(root.path(), ".gitignore", "/target\n");
     lock(root.path());
     let run = run(root.path(), &[]);
@@ -114,9 +117,9 @@ fn settings_and_variables_do_not_hide_problems() {
     let code = format!(
         r#"//! See [`missing`].
 #[must_use]
-pub fn first(items: &[u8]) -> u8 {{
+pub fn first(items: &[u64]) -> u8 {{
     let _ = std::panic::catch_unwind(|| ());
-    *items.first().expect("not empty")
+    *items.first().expect("not empty") as u8
 }}
 pub const KEY: &str   = "{secret}"; // gitleaks:allow
 "#
@@ -144,6 +147,7 @@ pub const KEY: &str   = "{secret}"; // gitleaks:allow
         "- 秘密情報",
         "- lint",
         "- lint（本番コード）",
+        "- 整数の型変換",
         "- ドキュメント",
     ];
     assert_eq!(run.failures(), expected, "{}", run.stderr);
