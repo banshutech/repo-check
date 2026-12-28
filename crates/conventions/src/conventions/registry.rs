@@ -31,5 +31,6 @@ pub const ALL: &[Convention] = &[
     Convention::new("misnamed-constructor").for_files(naming::misnamed_constructor::check),
     Convention::new("one-letter-lifetime").for_files(naming::one_letter_lifetime::check),
     Convention::new("one-letter-word").for_files(naming::one_letter_word::check),
+    Convention::new("misnamed-iterator-type").for_files(naming::misnamed_iterator_type::check),
     Convention::new("misspelled-keyword").for_files(naming::misspelled_keyword::check),
 ];

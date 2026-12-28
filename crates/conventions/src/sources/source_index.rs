@@ -1,5 +1,5 @@
-use super::FilePlace;
 use super::source_summary::SourceSummary;
+use super::{FilePlace, PublicMethod, TraitImpl};
 use crate::syntax::SyntaxTree;
 use repository::{CargoTarget, Manifest, Repository, TargetKind, test_names};
 use std::collections::BTreeMap;
@@ -9,6 +9,8 @@ pub struct SourceIndex<'repository> {
     repository: &'repository Repository,
     summaries: BTreeMap<&'repository Path, SourceSummary>,
     places: BTreeMap<PathBuf, FilePlace>,
+    trait_impls: BTreeMap<&'repository Path, Vec<TraitImpl>>,
+    public_methods: BTreeMap<&'repository Path, Vec<PublicMethod>>,
 }
 
 impl<'repository> SourceIndex<'repository> {
@@ -22,9 +24,18 @@ impl<'repository> SourceIndex<'repository> {
             repository,
             summaries: summaries.collect(),
             places: BTreeMap::new(),
+            trait_impls: BTreeMap::new(),
+            public_methods: BTreeMap::new(),
         };
         for manifest in &repository.manifests {
             index.add_package(manifest);
+        }
+        for (path, summary) in &index.summaries {
+            let dir = package_dir(repository, path);
+            let impls = index.trait_impls.entry(dir).or_default();
+            impls.extend(summary.trait_impls.iter().cloned());
+            let methods = index.public_methods.entry(dir).or_default();
+            methods.extend(summary.public_methods.iter().cloned());
         }
         index
     }
@@ -83,6 +94,19 @@ impl<'repository> SourceIndex<'repository> {
             is_crate_root: false,
             is_test: folder.is_some_and(test_names::is_test_dir),
         }
+    }
+
+    pub fn trait_impls_in(&self, path: &Path) -> &[TraitImpl] {
+        let summary = self.summaries.get(path);
+        summary.map_or(&[], |summary| &summary.trait_impls)
+    }
+
+    pub fn trait_impls_near(&self, path: &Path) -> &[TraitImpl] {
+        &self.trait_impls[package_dir(self.repository, path)]
+    }
+
+    pub fn public_methods_near(&self, path: &Path) -> &[PublicMethod] {
+        &self.public_methods[package_dir(self.repository, path)]
     }
 }
 
