@@ -1,7 +1,9 @@
+use super::license_exceptions;
 use crate::definition::check::Check;
 use crate::definition::dir_in_repository::DirInRepository;
 use crate::definition::generated_file::GeneratedFile;
 use crate::definition::scratch_dir;
+use repository::Repository;
 
 const SETTINGS_NAME: &str = "deny.toml";
 
@@ -22,6 +24,7 @@ fn check(name: &'static str, dir: &DirInRepository, kinds: &str) -> Check {
     Check::new(name, dir, &command)
 }
 
-pub fn settings() -> GeneratedFile {
-    GeneratedFile::new(SETTINGS_NAME, include_str!("deny.toml"))
+pub fn settings(repository: &Repository) -> GeneratedFile {
+    let settings = license_exceptions::add_to(include_str!("deny.toml").to_owned(), repository);
+    GeneratedFile::new(SETTINGS_NAME, &settings)
 }

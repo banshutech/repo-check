@@ -1,20 +1,30 @@
 use crate::definition::generated_file::GeneratedFile;
 use crate::rust;
+use repository::Repository;
 
-pub fn list_generated_files() -> Vec<GeneratedFile> {
-    rust::checks::list_generated_files()
+pub fn list_generated_files(repository: &Repository) -> Vec<GeneratedFile> {
+    rust::checks::list_generated_files(repository)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::sample_repository;
 
     #[test]
     fn every_file_is_generated_once() {
-        let files = list_generated_files();
+        let files = r#"
+            # file: Cargo.toml
+            [package]
+            name = "a"
+            license = "MIT"
+        "#;
+        let files = list_generated_files(&sample_repository::parse(files));
         let mut names: Vec<&str> = files.iter().map(|file| file.name.as_str()).collect();
         names.sort_unstable();
         let expected = ["deny.toml", "rustfmt.toml"];
         assert_eq!(names, expected);
+        let deny = files.iter().find(|file| file.name == "deny.toml");
+        assert!(deny.is_some_and(|file| file.text.contains("crate = \"a\"")));
     }
 }

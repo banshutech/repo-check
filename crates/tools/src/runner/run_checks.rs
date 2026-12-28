@@ -5,7 +5,7 @@ use repository::Repository;
 use std::path::Path;
 
 pub fn run_checks(root: &Path, repository: &Repository) -> Result<Vec<String>, Error> {
-    let generated = generated_file_list::list_generated_files();
+    let generated = generated_file_list::list_generated_files(repository);
     scratch_files::prepare(root, &generated, &repository.paths)?;
     let checks = check_list::list_checks(repository);
     run_in_order(&checks, &|check| {
