@@ -2,10 +2,10 @@ use super::rust_path;
 use syn::punctuated::Punctuated;
 use syn::visit::{self, Visit};
 use syn::{
-    Attribute, Block, BoundLifetimes, ConstParam, Expr, ExprCall, ExprField, ExprPath, ExprRange,
-    Field, File, ImplItemType, ItemConst, ItemEnum, ItemFn, ItemForeignMod, ItemImpl, ItemMacro,
-    ItemMod, ItemStatic, ItemStruct, ItemTrait, ItemType, ItemUnion, ItemUse, Macro, PatIdent,
-    Path, Token, TraitItemConst, Type, TypeParamBound, UseRename,
+    Attribute, Block, BoundLifetimes, ConstParam, Expr, ExprBinary, ExprCall, ExprField, ExprPath,
+    ExprRange, Field, File, ImplItemType, ItemConst, ItemEnum, ItemFn, ItemForeignMod, ItemImpl,
+    ItemMacro, ItemMod, ItemStatic, ItemStruct, ItemTrait, ItemType, ItemUnion, ItemUse, Macro,
+    PatIdent, Path, Token, TraitItemConst, Type, TypeParamBound, UseRename,
 };
 
 macro_rules! define_nodes {
@@ -31,6 +31,7 @@ macro_rules! define_nodes {
 
 define_nodes! {
     aliases: visit_item_type(ItemType);
+    binaries: visit_expr_binary(ExprBinary);
     bindings: visit_pat_ident(PatIdent);
     blocks: visit_block(Block);
     calls: visit_expr_call(ExprCall);
