@@ -64,7 +64,8 @@
 <tr><td><a href="#missing-error-derive"><code>missing-error-derive</code></a></td><td>エラー型は、<code>Debug</code> を実装し、<code>thiserror::Error</code> を derive する。</td><td>独自</td></tr>
 <tr><td><a href="#source-in-error-message"><code>source-in-error-message</code></a></td><td>エラーメッセージに、元のエラー（<code>#[from]</code> か <code>#[source]</code> を付けたフィールドか、<code>source</code> という名前のフィールド）を含めない。エラーを表示する側が、元のエラーも続けて表示するため。元のエラーだけを表示するなら、<code>#[error(transparent)]</code> を使う。</td><td>独自</td></tr>
 <tr><td><a href="#anyhow-in-library"><code>anyhow-in-library</code></a></td><td>ライブラリでは anyhow を使わず、呼び出し側が原因を区別できるエラー型を返す。テストコードは除く。</td><td>独自</td></tr>
-<tr><th rowspan="1">式</th><td><a href="#tuple-index"><code>tuple-index</code></a></td><td>タプルの要素は <code>.1</code> で読まず、<code>let (a, b) = ...</code> で名前を付ける。<code>.0</code> は、フィールドが1つの構造体と区別できないため、検査しない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#prefer-named-fields">Google Rust Style Guide</a></td></tr>
+<tr><th rowspan="2">式</th><td><a href="#tuple-index"><code>tuple-index</code></a></td><td>タプルの要素は <code>.1</code> で読まず、<code>let (a, b) = ...</code> で名前を付ける。<code>.0</code> は、フィールドが1つの構造体と区別できないため、検査しない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#prefer-named-fields">Google Rust Style Guide</a></td></tr>
+<tr><td><a href="#unparenthesized-range"><code>unparenthesized-range</code></a></td><td>範囲の端が計算式のときは、括弧で囲む。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/expressions.html#ranges">Rust Style Guide</a></td></tr>
 </table>
 
 例の中の `// file:` と `# file:` は、ファイルの区切りを表す。
@@ -1476,5 +1477,25 @@ pub fn width(size: (u32, u32)) -> u32 {
 pub fn width(size: (u32, u32)) -> u32 {
     let (_, width) = size;
     width
+}
+```
+
+### unparenthesized-range
+
+範囲の端が計算式のときは、括弧で囲む。
+
+悪い例:
+
+```rust
+pub fn body(text: &[u8], end: usize) -> &[u8] {
+    &text[1..end - 1]
+}
+```
+
+良い例:
+
+```rust
+pub fn body(text: &[u8], end: usize) -> &[u8] {
+    &text[1..(end - 1)]
 }
 ```
