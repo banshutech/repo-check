@@ -1,5 +1,7 @@
 use super::{Nodes, types};
-use syn::{Block, Ident, ImplItem, ItemImpl, Signature, TraitItem, Type, Visibility};
+use syn::{
+    Block, FnArg, Ident, ImplItem, ItemImpl, PatType, Signature, TraitItem, Type, Visibility,
+};
 
 pub struct Function<'ast> {
     pub signature: &'ast Signature,
@@ -67,6 +69,15 @@ impl<'ast> Function<'ast> {
     pub fn is_fallible(&self) -> bool {
         self.return_type()
             .is_some_and(|ty| types::is_result(ty) && types::name(ty) != self.own_type_name())
+    }
+
+    pub fn typed_parameters(&self) -> Vec<&'ast PatType> {
+        let inputs = self.signature.inputs.iter();
+        let typed = inputs.filter_map(|input| match input {
+            FnArg::Typed(typed) => Some(typed),
+            FnArg::Receiver(_) => None,
+        });
+        typed.collect()
     }
 }
 
