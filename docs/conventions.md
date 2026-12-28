@@ -57,8 +57,9 @@
 <tr><td><a href="#empty-debug"><code>empty-debug</code></a></td><td><code>Debug</code> は、必ず何かを出力する。</td><td><a href="https://rust-lang.github.io/api-guidelines/debuggability.html#c-debug-nonempty">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#repeated-derive"><code>repeated-derive</code></a></td><td><code>#[derive(...)]</code> は1つにまとめる。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#attributes">Rust Style Guide</a></td></tr>
 <tr><td><a href="#empty-struct-braces"><code>empty-struct-braces</code></a></td><td>フィールドのない構造体は、<code>struct Marker;</code> と書く。<code>Serialize</code> か <code>Deserialize</code> を実装する構造体は、<code>{}</code> を付けないと JSON などでの形が変わるので除く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/items.html#structs-and-unions">Rust Style Guide</a></td></tr>
-<tr><th rowspan="2">エラー</th><td><a href="#plain-error-type"><code>plain-error-type</code></a></td><td>エラーは、<code>String</code> や <code>()</code> ではなく専用の型で返す。関数の戻り値、型エイリアス、関連型が対象で、非公開の関数も同じ。ビルドスクリプトと <code>examples</code> では、<code>String</code> を使ってもよい。テストコードと、トレイトを実装する関数の戻り値は除く。</td><td><a href="https://rust-lang.github.io/api-guidelines/interoperability.html#c-good-err">Rust API Guidelines</a></td></tr>
+<tr><th rowspan="3">エラー</th><td><a href="#plain-error-type"><code>plain-error-type</code></a></td><td>エラーは、<code>String</code> や <code>()</code> ではなく専用の型で返す。関数の戻り値、型エイリアス、関連型が対象で、非公開の関数も同じ。ビルドスクリプトと <code>examples</code> では、<code>String</code> を使ってもよい。テストコードと、トレイトを実装する関数の戻り値は除く。</td><td><a href="https://rust-lang.github.io/api-guidelines/interoperability.html#c-good-err">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#unsendable-error"><code>unsendable-error</code></a></td><td>ライブラリの <code>Box&lt;dyn Error&gt;</code> や <code>Arc&lt;dyn Error&gt;</code> には、<code>Send + Sync</code> を付ける。関数の戻り値、型エイリアス、関連型、エラー型のフィールドが対象で、非公開の関数も同じ。テストコードと、トレイトを実装する関数の戻り値は除く。</td><td><a href="https://rust-lang.github.io/api-guidelines/interoperability.html#c-good-err">Rust API Guidelines</a></td></tr>
+<tr><td><a href="#missing-error-derive"><code>missing-error-derive</code></a></td><td>エラー型は、<code>Debug</code> を実装し、<code>thiserror::Error</code> を derive する。</td><td>独自</td></tr>
 </table>
 
 例の中の `// file:` と `# file:` は、ファイルの区切りを表す。
@@ -1329,5 +1330,27 @@ use std::error::Error;
 
 pub fn port(text: &str) -> Result<u16, Box<dyn Error + Send + Sync>> {
     Ok(text.parse()?)
+}
+```
+
+### missing-error-derive
+
+エラー型は、`Debug` を実装し、`thiserror::Error` を derive する。
+
+悪い例:
+
+```rust
+pub enum ConfigError {
+    Missing(String),
+}
+```
+
+良い例:
+
+```rust
+#[derive(Debug, thiserror::Error)]
+pub enum ConfigError {
+    #[error("`{0}` is missing")]
+    Missing(String),
 }
 ```
