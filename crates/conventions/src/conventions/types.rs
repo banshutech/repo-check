@@ -2,6 +2,7 @@ pub mod assert_in_drop;
 pub mod empty_debug;
 pub mod empty_struct_braces;
 pub mod manual_derive;
+pub mod method_on_smart_pointer;
 pub mod missing_must_use;
 pub mod missing_standard_trait;
 pub mod needless_bound;
