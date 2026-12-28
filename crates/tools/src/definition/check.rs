@@ -6,6 +6,14 @@ pub struct Check {
     pub dir: DirInRepository,
     pub program: String,
     pub arguments: Vec<String>,
+    pub build_role: BuildRole,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BuildRole {
+    IsBuild,
+    NeedsBuild,
+    Independent,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -22,6 +30,14 @@ impl Check {
             dir: dir.clone(),
             program: program.to_owned(),
             arguments: split_arguments(arguments),
+            build_role: BuildRole::Independent,
+        }
+    }
+
+    pub fn needing_build(self) -> Self {
+        Self {
+            build_role: BuildRole::NeedsBuild,
+            ..self
         }
     }
 

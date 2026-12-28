@@ -1,6 +1,6 @@
 use super::{check_list, generated_file_list, process, scratch_files};
 use crate::Error;
-use crate::definition::check::{Check, Outcome};
+use crate::definition::check::{BuildRole, Check, Outcome};
 use repository::Repository;
 use std::path::Path;
 
@@ -18,9 +18,14 @@ fn run_in_order(
     checks: &[Check],
     run: &dyn Fn(&Check) -> Result<Outcome, Error>,
 ) -> Result<Vec<String>, Error> {
+    let mut is_built = true;
     let mut failures = Vec::new();
     for check in checks {
-        if run(check)? == Outcome::Failed {
+        let needs_build = check.build_role == BuildRole::NeedsBuild;
+        if !is_built && needs_build {
+            failures.push(format!("{}: ビルドに失敗したため省略", check.title()));
+        } else if run(check)? == Outcome::Failed {
+            is_built &= check.build_role != BuildRole::IsBuild;
             failures.push(check.title());
         }
     }
@@ -32,21 +37,35 @@ mod tests {
     use super::*;
     use crate::definition::dir_in_repository::DirInRepository;
 
+    fn failures_when(failing: &[&str]) -> Vec<String> {
+        let check = |name| Check::new(name, &DirInRepository::root(), "");
+        let checks = [
+            check("整形"),
+            Check {
+                build_role: BuildRole::IsBuild,
+                ..check("ビルド")
+            },
+            check("テスト").needing_build(),
+        ];
+        let run = |check: &Check| {
+            Ok(if failing.contains(&check.name) {
+                Outcome::Failed
+            } else {
+                Outcome::Succeeded
+            })
+        };
+        run_in_order(&checks, &run).expect("every check starts")
+    }
+
     #[test]
     fn every_check_runs_even_after_a_failure() {
-        let check = |name, dir: &str| Check::new(name, &DirInRepository::new(Path::new(dir)), "");
-        let checks = [check("整形", ""), check("整形", "b"), check("ビルド", "")];
-        let failures_when = |failing: &str| {
-            let run = |check: &Check| {
-                Ok(if check.name == failing {
-                    Outcome::Failed
-                } else {
-                    Outcome::Succeeded
-                })
-            };
-            run_in_order(&checks, &run).expect("every check starts")
-        };
-        assert_eq!(failures_when(""), [""; 0]);
-        assert_eq!(failures_when("整形"), ["整形", "整形（b）"]);
+        assert_eq!(failures_when(&[]), [""; 0]);
+        assert_eq!(failures_when(&["整形", "テスト"]), ["整形", "テスト"]);
+    }
+
+    #[test]
+    fn a_failed_build_skips_what_needs_it() {
+        let expected = ["ビルド", "テスト: ビルドに失敗したため省略"];
+        assert_eq!(failures_when(&["ビルド"]), expected);
     }
 }
