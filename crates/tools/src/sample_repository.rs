@@ -5,3 +5,8 @@ pub fn parse(sample: &str) -> Repository {
     let files = samples.map(|sample| TextFile::new(sample.path, &sample.text));
     Repository::from_files(files.collect())
 }
+
+pub fn with_files(paths: &[&str]) -> Repository {
+    let files = paths.iter().map(|path| TextFile::new(path, ""));
+    Repository::from_files(files.collect())
+}

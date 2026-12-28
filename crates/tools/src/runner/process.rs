@@ -32,7 +32,7 @@ fn build_command(check: &Check, root: &Path) -> Command {
 }
 
 fn is_ignored(variable: &str) -> bool {
-    IGNORED_VARIABLES.contains(&variable)
+    IGNORED_VARIABLES.contains(&variable) || variable.ends_with("RUSTFLAGS")
 }
 
 #[cfg(test)]
@@ -59,7 +59,8 @@ mod tests {
 
     #[test]
     fn variables_that_change_the_result_are_ignored() {
-        assert!(is_ignored("GITLEAKS_CONFIG"));
+        assert!(is_ignored("GITLEAKS_CONFIG") && is_ignored("RUSTFLAGS"));
+        assert!(is_ignored("CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS"));
         assert!(!is_ignored("PATH") && !is_ignored("CARGO_TARGET_DIR"));
     }
 }

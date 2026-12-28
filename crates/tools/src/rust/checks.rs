@@ -1,14 +1,22 @@
-use super::rustfmt;
+use super::{cargo, rustfmt};
 use crate::definition::check::Check;
 use crate::definition::dir_in_repository::DirInRepository;
 use crate::definition::generated_file::GeneratedFile;
-use repository::Repository;
+use repository::{Repository, file_names};
 
-pub fn list_checks(repository: &Repository) -> Vec<Check> {
+pub fn list_format_checks(repository: &Repository) -> Vec<Check> {
     let workspaces = repository.workspaces().into_iter();
     workspaces
         .map(|workspace| rustfmt::check(&DirInRepository::of_workspace(&workspace)))
         .collect()
+}
+
+pub fn list_checks(repository: &Repository) -> Vec<Check> {
+    let mut paths = repository.paths.iter();
+    if !paths.any(|path| file_names::is_rust(path) || file_names::is_manifest(path)) {
+        return Vec::new();
+    }
+    vec![cargo::build_root_workspace()]
 }
 
 pub fn list_generated_files() -> Vec<GeneratedFile> {
