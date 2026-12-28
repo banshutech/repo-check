@@ -11,6 +11,7 @@ mod cargo_target;
 mod error;
 pub mod file_names;
 pub mod git;
+pub mod license;
 mod line_number;
 mod manifest;
 pub mod relative_path;
