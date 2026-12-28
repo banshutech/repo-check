@@ -4,6 +4,7 @@ pub use rust_path::RustPath;
 pub use syntax_tree::SyntaxTree;
 
 pub mod attributes;
+pub mod cfg;
 mod nodes;
 mod parsed_file;
 pub mod rust_path;
