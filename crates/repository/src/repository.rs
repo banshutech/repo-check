@@ -1,3 +1,4 @@
+use crate::git::GitEntries;
 use crate::{Error, Manifest, TextFile, TomlFile, TomlSyntaxError, file_names, git};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -5,6 +6,7 @@ use std::path::{Path, PathBuf};
 #[derive(Debug, Default)]
 pub struct Repository {
     pub paths: Vec<PathBuf>,
+    pub submodules: Vec<PathBuf>,
     pub rust_files: BTreeMap<PathBuf, TextFile>,
     pub manifests: Vec<Manifest>,
     pub cargo_configs: Vec<TomlFile>,
@@ -15,7 +17,10 @@ pub struct Repository {
 
 impl Repository {
     pub fn read(root: &Path) -> Result<Self, Error> {
-        let mut paths = git::list_files(root)?;
+        let GitEntries {
+            files: mut paths,
+            submodules,
+        } = git::list(root)?;
         paths.sort();
         let mut files = Vec::new();
         let mut non_utf8_files = Vec::new();
@@ -29,6 +34,7 @@ impl Repository {
         Ok(Self {
             paths,
             non_utf8_files,
+            submodules,
             ..Self::from_files(files)
         })
     }

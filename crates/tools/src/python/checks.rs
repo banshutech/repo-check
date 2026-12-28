@@ -1,5 +1,5 @@
 use super::python_project::PythonProject;
-use super::{basedpyright, ruff};
+use super::{basedpyright, pytest, ruff};
 use crate::definition::check::Check;
 use crate::definition::generated_file::GeneratedFile;
 use repository::Repository;
@@ -9,6 +9,7 @@ pub fn list_checks(repository: &Repository) -> Vec<Check> {
     for project in PythonProject::find_all(repository) {
         checks.extend(ruff::list_checks(&project));
         checks.extend(basedpyright::check(&project));
+        checks.extend(pytest::check(&project));
     }
     checks
 }

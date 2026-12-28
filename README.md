@@ -12,11 +12,11 @@ winget install Gitleaks.Gitleaks rhysd.actionlint koalaman.shellcheck
 
 `pyproject.toml` があるリポジトリを検査するときは、[uv](https://docs.astral.sh/uv/) もインストールしてください。
 
-また、`ruff` と `basedpyright` を、プロジェクトの依存に追加してください。
+また、`ruff`、`basedpyright`、`pytest` を、プロジェクトの依存に追加してください。
 
 ```pwsh
 winget install astral-sh.uv
-uv add --dev ruff basedpyright
+uv add --dev ruff basedpyright pytest
 ```
 
 `Cargo.lock` と `uv.lock` は、コミットしておいてください。
@@ -54,8 +54,9 @@ repo-check
 | GitHub Actions | [無効化コメント](crates/tools/src/disabling_comments.rs)                                                                   | `repo-check`               |
 | Python         | 整形、lint                                                                                                                 | `ruff`                     |
 | Python         | [型](crates/tools/src/python/basedpyright.json)                                                                            | `basedpyright`             |
+| Python         | テスト                                                                                                                     | `pytest`                   |
 
-- ツールの設定（`rustfmt.toml`、`clippy.toml`、`pyproject.toml` の `[tool.ruff]` など）は使わず、どのリポジトリも同じ設定で検査します。`RUSTFLAGS` や `SHELLCHECK_OPTS` のように、検査の結果を変える[環境変数](crates/tools/src/runner/process.rs)も無視します。
+- ツールの設定（`rustfmt.toml`、`clippy.toml`、`pyproject.toml` の `[tool.ruff]` など）は使わず、どのリポジトリも同じ設定で検査します。`RUSTFLAGS` や `PYTEST_ADDOPTS` のように、検査の結果を変える[環境変数](crates/tools/src/runner/process.rs)も無視します。
 - 秘密情報は、現在のファイルだけを検査します。過去のコミットは検査しません。zip などの圧縮ファイルは、中も1段だけ検査します。
 - Rust のコードがあるときは、ルートに `Cargo.toml` が必要です。ビルド、ドキュメント、テストは、ルートのワークスペースだけを検査します。`exclude` に書いたワークスペースは、マイコン用など、PC で実行できないことがあるためです。
 - 整数の型変換は、定数と `const fn` の中を検査しません。そこでは `try_from` を呼び出せないためです。

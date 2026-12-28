@@ -4,6 +4,14 @@ use std::process::Command;
 
 const LINK_MODE: &str = "120000 ";
 
+const SUBMODULE_MODE: &str = "160000 ";
+
+#[derive(Debug)]
+pub struct GitEntries {
+    pub files: Vec<PathBuf>,
+    pub submodules: Vec<PathBuf>,
+}
+
 pub fn path_from_root(dir: &Path) -> Result<PathBuf, Error> {
     match run(dir, "rev-parse", &["--show-prefix"]) {
         Ok(path) => Ok(PathBuf::from(path.trim_end_matches(['\r', '\n']))),
@@ -12,7 +20,7 @@ pub fn path_from_root(dir: &Path) -> Result<PathBuf, Error> {
     }
 }
 
-pub fn list_files(root: &Path) -> Result<Vec<PathBuf>, Error> {
+pub fn list(root: &Path) -> Result<GitEntries, Error> {
     let options = [
         "--cached",
         "--others",
@@ -21,14 +29,20 @@ pub fn list_files(root: &Path) -> Result<Vec<PathBuf>, Error> {
     ];
     let paths = list_entries(root, &options)?.into_iter();
     let tracked = list_entries(root, &["--stage"])?;
-    let links = tracked.iter().filter(|entry| entry.starts_with(LINK_MODE));
-    let links = links.filter_map(|entry| entry.split_once('\t'));
-    let links: Vec<PathBuf> = links.map(|(_, path)| PathBuf::from(path)).collect();
+    let paths_with = |mode: &str| -> Vec<PathBuf> {
+        let entries = tracked.iter().filter(|entry| entry.starts_with(mode));
+        let paths = entries.filter_map(|entry| entry.split_once('\t'));
+        paths.map(|(_, path)| PathBuf::from(path)).collect()
+    };
+    let links = paths_with(LINK_MODE);
     let is_file = |path: &PathBuf| {
         let metadata = root.join(path).symlink_metadata();
         metadata.is_ok_and(|metadata| metadata.is_file()) && !links.contains(path)
     };
-    Ok(paths.map(PathBuf::from).filter(is_file).collect())
+    Ok(GitEntries {
+        files: paths.map(PathBuf::from).filter(is_file).collect(),
+        submodules: paths_with(SUBMODULE_MODE),
+    })
 }
 
 fn list_entries(root: &Path, options: &[&str]) -> Result<Vec<String>, Error> {
@@ -82,7 +96,7 @@ mod tests {
         testing::write_file(root, ".gitignore", "/target\nsrc/tracked.rs\n");
         testing::write_file(root, "target/debug/out.rs", "");
         testing::write_file(root, "new/README.md", "");
-        let mut paths = list_files(root).expect("the directory is a repository");
+        let mut paths = list(root).expect("the directory is a repository").files;
         paths.sort();
         let expected = [
             ".gitignore",
@@ -94,18 +108,21 @@ mod tests {
     }
 
     #[test]
-    fn links_are_not_files_of_the_repository() {
+    fn links_and_submodules_are_not_files_of_the_repository() {
         let root = testing::create_repository();
         let root = root.path();
         testing::write_file(root, "a.txt", "");
         testing::write_file(root, "link.rs", "a.txt");
         testing::run_git(root, "add a.txt");
         let object = "0123456789012345678901234567890123456789";
-        let mode = LINK_MODE.trim_end();
-        let entry = format!("update-index --add --cacheinfo {mode},{object},link.rs");
-        testing::run_git(root, &entry);
-        let files = list_files(root).expect("the directory is a repository");
-        assert_eq!(files, [PathBuf::from("a.txt")]);
+        for (mode, path) in [(LINK_MODE, "link.rs"), (SUBMODULE_MODE, "libs/other")] {
+            let mode = mode.trim_end();
+            let entry = format!("update-index --add --cacheinfo {mode},{object},{path}");
+            testing::run_git(root, &entry);
+        }
+        let entries = list(root).expect("the directory is a repository");
+        assert_eq!(entries.files, [PathBuf::from("a.txt")]);
+        assert_eq!(entries.submodules, [PathBuf::from("libs/other")]);
     }
 
     #[test]
@@ -116,7 +133,7 @@ mod tests {
             error.to_string().starts_with("git のリポジトリの"),
             "{error}"
         );
-        let error = list_files(dir.path()).expect_err("there is no repository");
+        let error = list(dir.path()).expect_err("there is no repository");
         assert!(error.to_string().starts_with("`git ls-files`"), "{error}");
     }
 }

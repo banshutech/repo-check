@@ -6,7 +6,12 @@ use std::process::Command;
 
 const CONFUSES_CARGO_MACHETE: &str = "CARGO_PKG_NAME";
 
-const IGNORED_VARIABLES: &[&str] = &["GITLEAKS_CONFIG", "GITLEAKS_CONFIG_TOML", "SHELLCHECK_OPTS"];
+const IGNORED_VARIABLES: &[&str] = &[
+    "GITLEAKS_CONFIG",
+    "GITLEAKS_CONFIG_TOML",
+    "PYTEST_ADDOPTS",
+    "SHELLCHECK_OPTS",
+];
 
 pub fn run(check: &Check, root: &Path) -> Result<Outcome, Error> {
     let start_error = |source| Error::Start {
@@ -16,9 +21,10 @@ pub fn run(check: &Check, root: &Path) -> Result<Outcome, Error> {
     let mut command = build_command(check, root);
     command.args(&check.arguments).args(&check.lint_arguments);
     match check.success_condition {
-        SuccessCondition::ExitCode => {
+        SuccessCondition::ExitCodes(successes) => {
             let status = command.status().map_err(start_error)?;
-            Ok(if status.success() {
+            let is_success = status.code().is_some_and(|code| successes.contains(&code));
+            Ok(if is_success {
                 Outcome::Succeeded
             } else {
                 Outcome::Failed
@@ -76,9 +82,18 @@ mod tests {
 
     #[test]
     fn variables_that_change_the_result_are_ignored() {
-        assert!(is_ignored("SHELLCHECK_OPTS") && is_ignored("RUSTFLAGS"));
+        assert!(is_ignored("PYTEST_ADDOPTS") && is_ignored("RUSTFLAGS"));
         assert!(is_ignored("CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS"));
         assert!(is_ignored("CARGO_ENCODED_RUSTDOCFLAGS"));
         assert!(!is_ignored("PATH") && !is_ignored("CARGO_TARGET_DIR"));
+    }
+
+    #[test]
+    fn other_exit_codes_may_be_a_success() {
+        let check = check("git -c").with_argument("alias.none=!exit 5".to_owned());
+        let mut check = check.with_argument("none".to_owned());
+        assert!(matches!(run_here(&check), Ok(Outcome::Failed)));
+        check.success_condition = SuccessCondition::ExitCodes(&[0, 5]);
+        assert!(matches!(run_here(&check), Ok(Outcome::Succeeded)));
     }
 }
