@@ -79,6 +79,11 @@ pub fn is_result(ty: &Type) -> bool {
     is(ty, "Result") || (is_alias && !type_arguments(ty).is_empty())
 }
 
+pub fn bounds(generics: &Generics) -> Vec<&TypeParamBound> {
+    let names = generics.type_params().map(|parameter| &parameter.ident);
+    names.flat_map(|name| bounds_of(generics, name)).collect()
+}
+
 pub fn bounds_of<'ast>(generics: &'ast Generics, wanted: &Ident) -> Vec<&'ast TypeParamBound> {
     let mut found = Vec::new();
     for parameter in generics.type_params() {
