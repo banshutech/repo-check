@@ -12,11 +12,11 @@ winget install Gitleaks.Gitleaks rhysd.actionlint koalaman.shellcheck
 
 `pyproject.toml` があるリポジトリを検査するときは、[uv](https://docs.astral.sh/uv/) もインストールしてください。
 
-また、`ruff` を、プロジェクトの依存に追加してください。
+また、`ruff` と `basedpyright` を、プロジェクトの依存に追加してください。
 
 ```pwsh
 winget install astral-sh.uv
-uv add --dev ruff
+uv add --dev ruff basedpyright
 ```
 
 `Cargo.lock` と `uv.lock` は、コミットしておいてください。
@@ -53,6 +53,7 @@ repo-check
 | GitHub Actions | ワークフロー                                                                                                               | `actionlint`、`shellcheck` |
 | GitHub Actions | [無効化コメント](crates/tools/src/disabling_comments.rs)                                                                   | `repo-check`               |
 | Python         | 整形、lint                                                                                                                 | `ruff`                     |
+| Python         | [型](crates/tools/src/python/basedpyright.json)                                                                            | `basedpyright`             |
 
 - ツールの設定（`rustfmt.toml`、`clippy.toml`、`pyproject.toml` の `[tool.ruff]` など）は使わず、どのリポジトリも同じ設定で検査します。`RUSTFLAGS` や `SHELLCHECK_OPTS` のように、検査の結果を変える[環境変数](crates/tools/src/runner/process.rs)も無視します。
 - 秘密情報は、現在のファイルだけを検査します。過去のコミットは検査しません。zip などの圧縮ファイルは、中も1段だけ検査します。
