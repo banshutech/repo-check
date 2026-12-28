@@ -8,6 +8,7 @@ pub struct Repository {
     pub rust_files: BTreeMap<PathBuf, TextFile>,
     pub manifests: Vec<Manifest>,
     pub cargo_configs: Vec<TomlFile>,
+    pub python_projects: Vec<TomlFile>,
     pub non_utf8_files: Vec<PathBuf>,
     pub toml_syntax_errors: Vec<TomlSyntaxError>,
 }
@@ -57,7 +58,10 @@ impl Repository {
                 Ok(file) if file_names::is_manifest(&file.path) => {
                     self.manifests.push(Manifest { file });
                 }
-                Ok(file) => self.cargo_configs.push(file),
+                Ok(file) if file_names::is_cargo_config(&file.path) => {
+                    self.cargo_configs.push(file);
+                }
+                Ok(file) => self.python_projects.push(file),
                 Err(error) => self.toml_syntax_errors.push(error),
             }
         }
@@ -94,6 +98,7 @@ mod tests {
             "Cargo.toml",
             ".cargo/config.toml",
             "README.md",
+            "pyproject.toml",
         ] {
             testing::write_file(root, path, "");
         }
@@ -105,12 +110,14 @@ mod tests {
             "Cargo.toml",
             "README.md",
             "old.rs",
+            "pyproject.toml",
             "src/lib.rs",
         ];
         assert_eq!(repository.paths, expected.map(PathBuf::from));
         assert_eq!(repository.rust_files.len(), 1);
         assert_eq!(repository.manifests.len(), 1);
         assert_eq!(repository.cargo_configs.len(), 1);
+        assert_eq!(repository.python_projects.len(), 1);
         assert_eq!(repository.non_utf8_files, [PathBuf::from("old.rs")]);
     }
 

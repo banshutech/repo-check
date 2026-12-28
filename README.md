@@ -10,7 +10,16 @@ cargo install --locked cargo-deny@0.22.3 cargo-machete@0.10.1
 winget install Gitleaks.Gitleaks rhysd.actionlint koalaman.shellcheck
 ```
 
-`Cargo.lock` は、コミットしておいてください。
+`pyproject.toml` があるリポジトリを検査するときは、[uv](https://docs.astral.sh/uv/) もインストールしてください。
+
+また、`ruff` を、プロジェクトの依存に追加してください。
+
+```pwsh
+winget install astral-sh.uv
+uv add --dev ruff
+```
+
+`Cargo.lock` と `uv.lock` は、コミットしておいてください。
 
 ## 使い方
 
@@ -43,8 +52,9 @@ repo-check
 | Rust           | 未使用の `workspace.dependencies`                                                                                          | `cargo deny`               |
 | GitHub Actions | ワークフロー                                                                                                               | `actionlint`、`shellcheck` |
 | GitHub Actions | [無効化コメント](crates/tools/src/disabling_comments.rs)                                                                   | `repo-check`               |
+| Python         | 整形、lint                                                                                                                 | `ruff`                     |
 
-- ツールの設定（`rustfmt.toml`、`clippy.toml` など）は使わず、どのリポジトリも同じ設定で検査します。`RUSTFLAGS` や `SHELLCHECK_OPTS` のように、検査の結果を変える[環境変数](crates/tools/src/runner/process.rs)も無視します。
+- ツールの設定（`rustfmt.toml`、`clippy.toml`、`pyproject.toml` の `[tool.ruff]` など）は使わず、どのリポジトリも同じ設定で検査します。`RUSTFLAGS` や `SHELLCHECK_OPTS` のように、検査の結果を変える[環境変数](crates/tools/src/runner/process.rs)も無視します。
 - 秘密情報は、現在のファイルだけを検査します。過去のコミットは検査しません。zip などの圧縮ファイルは、中も1段だけ検査します。
 - Rust のコードがあるときは、ルートに `Cargo.toml` が必要です。ビルド、ドキュメント、テストは、ルートのワークスペースだけを検査します。`exclude` に書いたワークスペースは、マイコン用など、PC で実行できないことがあるためです。
 - 整数の型変換は、定数と `const fn` の中を検査しません。そこでは `try_from` を呼び出せないためです。
@@ -52,6 +62,7 @@ repo-check
 - 依存のライセンスは、自分のコードの公開を求めず、GPL-3.0 と両立するものだけを使えます。
 - パッケージ名とライブラリ名が違う依存は、`Cargo.toml` の `[package.metadata.cargo-machete]` に `renamed = { rustls-webpki = "webpki" }` のように書くと、未使用と間違われません。
 - ワークフローの `runs-on` の名前は検査しません。セルフホストランナーの名前と打ち間違いを区別できないためです。
+- Python は、`pyproject.toml` があるフォルダの中だけを検査します。
 
 ## ライセンス
 
