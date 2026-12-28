@@ -2,8 +2,8 @@ use super::rust_path;
 use syn::punctuated::Punctuated;
 use syn::visit::{self, Visit};
 use syn::{
-    Attribute, Block, Expr, ExprCall, ExprPath, File, ItemEnum, ItemFn, ItemForeignMod, ItemMod,
-    ItemStruct, ItemUnion, ItemUse, Macro, PatIdent, Path, Token,
+    Attribute, Block, Expr, ExprCall, ExprPath, File, ItemEnum, ItemFn, ItemForeignMod, ItemImpl,
+    ItemMod, ItemStruct, ItemTrait, ItemUnion, ItemUse, Macro, PatIdent, Path, Token,
 };
 
 macro_rules! define_nodes {
@@ -35,10 +35,12 @@ define_nodes! {
     expression_paths: visit_expr_path(ExprPath);
     extern_blocks: visit_item_foreign_mod(ItemForeignMod);
     free_functions: visit_item_fn(ItemFn);
+    impls: visit_item_impl(ItemImpl);
     macro_calls: visit_macro(Macro);
     modules: visit_item_mod(ItemMod);
     paths: visit_path(Path);
     structs: visit_item_struct(ItemStruct);
+    traits: visit_item_trait(ItemTrait);
     unions: visit_item_union(ItemUnion);
     uses: visit_item_use(ItemUse);
 }

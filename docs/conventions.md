@@ -12,11 +12,12 @@
 <tr><td><a href="#invisible-character"><code>invisible-character</code></a></td><td>見えない文字を使わない。文字列には、<code>\u{200D}</code> のようなエスケープで書く。文字列の中のタブは <code>\t</code> と書く。全角空白、直前の文字の形を選ぶ異体字セレクタ（絵文字の U+FE0F など）、絵文字をつなぐ U+200D は除く。</td><td><a href="https://google.github.io/styleguide/rustguide.html#formatting-other">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#long-line"><code>long-line</code></a></td><td>1行は100文字以内にする。複数行の生文字列の中は数えない。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#indentation-and-line-width">Rust Style Guide</a></td></tr>
 <tr><td><a href="#trailing-space"><code>trailing-space</code></a></td><td>行末に空白を残さない。文字列の中も同じ。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#trailing-whitespace">Rust Style Guide</a></td></tr>
-<tr><th rowspan="8">インポート</th><td><a href="#glob-import"><code>glob-import</code></a></td><td><code>use</code> で <code>*</code> を使わず、名前を列挙する。<code>mod tests { ... }</code> のようなインラインモジュールの <code>use super::*</code> だけは使える。</td><td><a href="https://google.github.io/styleguide/rustguide.html#glob-imports">Google Rust Style Guide</a></td></tr>
+<tr><th rowspan="9">インポート</th><td><a href="#glob-import"><code>glob-import</code></a></td><td><code>use</code> で <code>*</code> を使わず、名前を列挙する。<code>mod tests { ... }</code> のようなインラインモジュールの <code>use super::*</code> だけは使える。</td><td><a href="https://google.github.io/styleguide/rustguide.html#glob-imports">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#glob-re-export"><code>glob-re-export</code></a></td><td><code>*</code> で再エクスポートするのは、自分の子モジュールだけにする。</td><td><a href="https://google.github.io/styleguide/rustguide.html#glob-imports">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#nested-import"><code>nested-import</code></a></td><td><code>use</code> の <code>{}</code> の中にパスを書かない。<code>use</code> を <code>{}</code> で始めない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#use-statement">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#unqualified-function"><code>unqualified-function</code></a></td><td>関数はインポートせず、<code>モジュール::関数()</code> と呼び出す。</td><td><a href="https://google.github.io/styleguide/rustguide.html#toplevel-functions">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#full-path"><code>full-path</code></a></td><td>型や関数をフルパスで書かない。型は <code>use</code> して型名だけで書き、関数は、呼び出すときも値として渡すときも <code>モジュール::関数</code> と書く。<code>Error</code> と <code>Result</code> は、<code>io::Error</code> のように書いてもよい。関数のパスは、<code>use</code> したモジュールや同じファイルの <code>mod</code> から始まるなら、長くてもよい。</td><td><a href="https://google.github.io/styleguide/rustguide.html#type-names">Google Rust Style Guide</a></td></tr>
+<tr><td><a href="#trait-import-outside-function"><code>trait-import-outside-function</code></a></td><td>標準ライブラリと anyhow のトレイトのうち、メソッドを呼び出すためのもの（<code>Read</code>、<code>CommandExt</code>、<code>Context</code> など）を1つの関数でしか使わないときは、その関数の中で <code>use</code> する。</td><td><a href="https://google.github.io/styleguide/rustguide.html#prefer-local-trait-imports">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#hidden-item"><code>hidden-item</code></a></td><td>ほかのクレートの非公開の API（<code>__export</code>、<code>__internal</code>、<code>__macro</code>、<code>__private</code>、<code>__rt</code>、<code>_private</code> で始まる名前）を使わない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#doc-hidden">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#imported-variant"><code>imported-variant</code></a></td><td>enum のバリアントは <code>use</code> せず、<code>型::バリアント</code> と書く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/expressions.html#enum-literals">Rust Style Guide</a></td></tr>
 <tr><td><a href="#unordered-item"><code>unordered-item</code></a></td><td><code>extern crate</code>、<code>use</code>、<code>mod</code>、その他の順に並べる。<code>extern crate</code> と <code>mod</code> は、それぞれ名前順（rustfmt と同じ順）にする。<code>#[macro_use]</code> を付けたもの、マクロの呼び出し、同じファイルのマクロの <code>use</code> は、どこにあってもよい。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/items.html">Rust Style Guide</a></td></tr>
@@ -329,6 +330,35 @@ use std::collections::BTreeSet;
 
 pub fn names() -> BTreeSet<String> {
     BTreeSet::new()
+}
+```
+
+### trait-import-outside-function
+
+標準ライブラリと anyhow のトレイトのうち、メソッドを呼び出すためのもの（`Read`、`CommandExt`、`Context` など）を1つの関数でしか使わないときは、その関数の中で `use` する。
+
+悪い例:
+
+```rust
+use std::fs::File;
+use std::io;
+use std::io::Read;
+
+pub fn load(file: &mut File, text: &mut String) -> io::Result<usize> {
+    file.read_to_string(text)
+}
+```
+
+良い例:
+
+```rust
+use std::fs::File;
+use std::io;
+
+pub fn load(file: &mut File, text: &mut String) -> io::Result<usize> {
+    use std::io::Read;
+
+    file.read_to_string(text)
 }
 ```
 

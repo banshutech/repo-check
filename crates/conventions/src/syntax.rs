@@ -5,6 +5,7 @@ pub use syntax_tree::SyntaxTree;
 
 pub mod attributes;
 pub mod cfg;
+mod function;
 pub mod imports;
 mod item_list;
 pub mod names;

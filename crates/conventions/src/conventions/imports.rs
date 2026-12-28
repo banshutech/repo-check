@@ -4,5 +4,6 @@ pub mod glob_re_export;
 pub mod hidden_item;
 pub mod imported_variant;
 pub mod nested_import;
+pub mod trait_import_outside_function;
 pub mod unordered_item;
 pub mod unqualified_function;
