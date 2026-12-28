@@ -2,7 +2,7 @@ use super::rust_path;
 use syn::punctuated::Punctuated;
 use syn::visit::{self, Visit};
 use syn::{
-    Attribute, Block, BoundLifetimes, ConstParam, Expr, ExprCall, ExprPath, Field, File,
+    Attribute, Block, BoundLifetimes, ConstParam, Expr, ExprCall, ExprField, ExprPath, Field, File,
     ImplItemType, ItemConst, ItemEnum, ItemFn, ItemForeignMod, ItemImpl, ItemMacro, ItemMod,
     ItemStatic, ItemStruct, ItemTrait, ItemType, ItemUnion, ItemUse, Macro, PatIdent, Path, Token,
     TraitItemConst, Type, TypeParamBound, UseRename,
@@ -40,6 +40,7 @@ define_nodes! {
     enums: visit_item_enum(ItemEnum);
     expression_paths: visit_expr_path(ExprPath);
     extern_blocks: visit_item_foreign_mod(ItemForeignMod);
+    field_accesses: visit_expr_field(ExprField);
     free_functions: visit_item_fn(ItemFn);
     impl_types: visit_impl_item_type(ImplItemType);
     impls: visit_item_impl(ItemImpl);
