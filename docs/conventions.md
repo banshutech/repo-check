@@ -57,6 +57,7 @@
 <tr><td><a href="#empty-debug"><code>empty-debug</code></a></td><td><code>Debug</code> は、必ず何かを出力する。</td><td><a href="https://rust-lang.github.io/api-guidelines/debuggability.html#c-debug-nonempty">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#repeated-derive"><code>repeated-derive</code></a></td><td><code>#[derive(...)]</code> は1つにまとめる。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#attributes">Rust Style Guide</a></td></tr>
 <tr><td><a href="#empty-struct-braces"><code>empty-struct-braces</code></a></td><td>フィールドのない構造体は、<code>struct Marker;</code> と書く。<code>Serialize</code> か <code>Deserialize</code> を実装する構造体は、<code>{}</code> を付けないと JSON などでの形が変わるので除く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/items.html#structs-and-unions">Rust Style Guide</a></td></tr>
+<tr><th rowspan="1">エラー</th><td><a href="#plain-error-type"><code>plain-error-type</code></a></td><td>エラーは、<code>String</code> や <code>()</code> ではなく専用の型で返す。関数の戻り値、型エイリアス、関連型が対象で、非公開の関数も同じ。ビルドスクリプトと <code>examples</code> では、<code>String</code> を使ってもよい。テストコードと、トレイトを実装する関数の戻り値は除く。</td><td><a href="https://rust-lang.github.io/api-guidelines/interoperability.html#c-good-err">Rust API Guidelines</a></td></tr>
 </table>
 
 例の中の `// file:` と `# file:` は、ファイルの区切りを表す。
@@ -1272,4 +1273,36 @@ pub struct Marker;
 
 #[derive(Serialize)]
 pub struct EmptyBody {}
+```
+
+## エラー
+
+ここでの「エラー型」は、名前が `Error` で終わる型と、`Error` を実装する型を指す。テストコードの型は含まない。
+
+### plain-error-type
+
+エラーは、`String` や `()` ではなく専用の型で返す。関数の戻り値、型エイリアス、関連型が対象で、非公開の関数も同じ。ビルドスクリプトと `examples` では、`String` を使ってもよい。テストコードと、トレイトを実装する関数の戻り値は除く。
+
+悪い例:
+
+```rust
+pub fn port(text: &str) -> Result<u16, String> {
+    text.parse().map_err(|_| format!("`{text}` is not a port"))
+}
+```
+
+良い例:
+
+```rust
+#[derive(Debug, thiserror::Error)]
+#[error("`{text}` is not a port")]
+pub struct PortError {
+    text: String,
+}
+
+pub fn port(text: &str) -> Result<u16, PortError> {
+    text.parse().map_err(|_| PortError {
+        text: text.to_owned(),
+    })
+}
 ```

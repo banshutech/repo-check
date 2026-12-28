@@ -182,6 +182,15 @@ impl<'ast> Nodes<'ast> {
         functions.retain(|function| !matches!(function.owner, Owner::TraitImpl));
         functions
     }
+
+    pub fn returned_types(&self) -> Vec<&'ast Type> {
+        let functions = self.functions_outside_trait_impls().into_iter();
+        let returned = functions.filter_map(|function| function.return_type());
+        let aliases = self.aliases.iter().map(|item| &*item.ty);
+        let associated = self.impl_types.iter().map(|item| &item.ty);
+        let types = returned.chain(aliases).chain(associated);
+        types.flat_map(types::with_nested_types).collect()
+    }
 }
 
 #[cfg(test)]
@@ -224,6 +233,16 @@ mod tests {
             check(text, |function| function.returns_self()),
             [true, true, true, false, false]
         );
+    }
+
+    #[test]
+    fn a_type_may_be_returned_through_an_alias_or_a_trait() {
+        let text = "fn f(a: A) -> B<C> {} type D = E; impl T for S { type F = G; fn g() -> H {} }";
+        let tree = SyntaxTree::parse(text).expect("the text is Rust");
+        let nodes = Nodes::collect_from(&tree.file, &tree.macro_arguments);
+        let types = nodes.returned_types().into_iter().filter_map(types::name);
+        let names: Vec<String> = types.map(ToString::to_string).collect();
+        assert_eq!(names, ["B", "C", "E", "G"]);
     }
 
     #[test]

@@ -1,5 +1,5 @@
 use super::convention::Convention;
-use super::{functions, general, imports, modules, naming, types};
+use super::{errors, functions, general, imports, modules, naming, types};
 
 pub const SYNTAX_ERROR: &str = "syntax-error";
 
@@ -53,4 +53,5 @@ pub const ALL: &[Convention] = &[
     Convention::new("empty-debug").for_files(types::empty_debug::check),
     Convention::new("repeated-derive").for_files(types::repeated_derive::check),
     Convention::new("empty-struct-braces").for_files(types::empty_struct_braces::check),
+    Convention::new("plain-error-type").for_files(errors::plain_error_type::check),
 ];

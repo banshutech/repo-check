@@ -2,10 +2,10 @@ use super::rust_path;
 use syn::punctuated::Punctuated;
 use syn::visit::{self, Visit};
 use syn::{
-    Attribute, Block, BoundLifetimes, ConstParam, Expr, ExprCall, ExprPath, Field, File, ItemConst,
-    ItemEnum, ItemFn, ItemForeignMod, ItemImpl, ItemMacro, ItemMod, ItemStatic, ItemStruct,
-    ItemTrait, ItemType, ItemUnion, ItemUse, Macro, PatIdent, Path, Token, TraitItemConst,
-    TypeParamBound, UseRename,
+    Attribute, Block, BoundLifetimes, ConstParam, Expr, ExprCall, ExprPath, Field, File,
+    ImplItemType, ItemConst, ItemEnum, ItemFn, ItemForeignMod, ItemImpl, ItemMacro, ItemMod,
+    ItemStatic, ItemStruct, ItemTrait, ItemType, ItemUnion, ItemUse, Macro, PatIdent, Path, Token,
+    TraitItemConst, Type, TypeParamBound, UseRename,
 };
 
 macro_rules! define_nodes {
@@ -41,6 +41,7 @@ define_nodes! {
     expression_paths: visit_expr_path(ExprPath);
     extern_blocks: visit_item_foreign_mod(ItemForeignMod);
     free_functions: visit_item_fn(ItemFn);
+    impl_types: visit_impl_item_type(ImplItemType);
     impls: visit_item_impl(ItemImpl);
     lifetime_binders: visit_bound_lifetimes(BoundLifetimes);
     macro_calls: visit_macro(Macro);
@@ -53,6 +54,7 @@ define_nodes! {
     trait_bounds: visit_type_param_bound(TypeParamBound);
     trait_consts: visit_trait_item_const(TraitItemConst);
     traits: visit_item_trait(ItemTrait);
+    types: visit_type(Type);
     unions: visit_item_union(ItemUnion);
     uses: visit_item_use(ItemUse);
 }

@@ -1,4 +1,6 @@
+use super::Nodes;
 use proc_macro2::Ident;
+use syn::visit::Visit;
 use syn::{
     GenericArgument, Generics, PathArguments, ReturnType, Type, TypeParamBound, TypePath,
     WherePredicate,
@@ -49,6 +51,12 @@ pub fn type_arguments(ty: &Type) -> Vec<&Type> {
         }
     }
     found
+}
+
+pub fn with_nested_types(ty: &Type) -> Vec<&Type> {
+    let mut nodes = Nodes::default();
+    nodes.visit_type(ty);
+    nodes.types
 }
 
 pub fn return_type(output: &ReturnType) -> Option<&Type> {
