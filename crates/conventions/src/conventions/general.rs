@@ -2,3 +2,4 @@ pub mod code_before_main;
 pub mod invisible_character;
 pub mod long_line;
 pub mod trailing_space;
+pub mod unstable_feature;
