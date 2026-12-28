@@ -50,7 +50,7 @@ impl<'repository> SourceIndex<'repository> {
         }
     }
 
-    fn add_target(&mut self, target: &CargoTarget, is_test: bool) {
+    fn add_target(&mut self, target: &CargoTarget<'_>, is_test: bool) {
         for (path, is_test_module) in self.files_of(&target.root) {
             let place = FilePlace {
                 kind: target.kind.into(),
@@ -82,6 +82,18 @@ impl<'repository> SourceIndex<'repository> {
             found.insert(path, is_test);
         }
         found
+    }
+
+    pub fn has_tests(&self, root: &Path) -> bool {
+        let files = self.files_of(root);
+        let mut summaries = files
+            .keys()
+            .filter_map(|path| self.summaries.get(path.as_path()));
+        summaries.any(|summary| summary.has_tests)
+    }
+
+    pub fn is_in_a_target(&self, path: &Path) -> bool {
+        self.places.contains_key(path)
     }
 
     pub fn place_of(&self, path: &Path) -> FilePlace {

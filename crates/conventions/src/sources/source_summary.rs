@@ -10,10 +10,12 @@ pub struct SourceSummary {
     pub children: Vec<ChildModule>,
     pub trait_impls: Vec<TraitImpl>,
     pub public_methods: Vec<PublicMethod>,
+    pub has_tests: bool,
 }
 
 impl SourceSummary {
     pub fn new(tree: &SyntaxTree) -> Self {
+        let mut attributes = tree.expanded_attributes.iter();
         let nodes = Nodes::collect_from(&tree.file, &[]);
         let blocks = nodes.impls.iter();
         let mut summary = Self {
@@ -22,6 +24,7 @@ impl SourceSummary {
             public_methods: blocks
                 .flat_map(|block| PublicMethod::list_in(block))
                 .collect(),
+            has_tests: attributes.any(|attribute| test_code::is_test_attribute(&attribute.meta)),
         };
         let is_test_file = tree.file.attrs.iter().any(test_code::marks_test_code);
         summary.add_children(&tree.file.items, &[], is_test_file);
@@ -59,6 +62,16 @@ mod tests {
         assert_eq!(names, ["a", "type", "t", "b/c"]);
         let are_tests: Vec<bool> = children.iter().map(|child| child.is_test).collect();
         assert_eq!(are_tests, [false, false, true, false]);
+    }
+
+    #[test]
+    fn a_test_may_have_the_attribute_of_another_crate() {
+        assert!(summary("#[test]\nfn a() {}").has_tests);
+        assert!(summary("#[tokio::test(flavor = \"multi_thread\")]\nasync fn a() {}").has_tests);
+        assert!(summary("#[rstest]\nfn a() {}").has_tests);
+        assert!(summary("proptest! { #[test] fn a(x in 0..1) {} }").has_tests);
+        assert!(!summary("#[cfg(test)]\nfn a() { own::test(); }").has_tests);
+        assert!(!summary("const A: &str = \"\n#[test]\n\";").has_tests);
     }
 
     #[test]
