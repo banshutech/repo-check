@@ -46,7 +46,8 @@
 <tr><td><a href="#borrowed-io"><code>borrowed-io</code></a></td><td><code>R: Read</code> や <code>impl Write</code> の引数は、<code>&amp;mut</code> ではなく値で受け取る。<code>R: Read + Clone</code> のように、<code>&amp;mut R</code> にはないトレイトも必要なときは除く。再帰する関数は、値で受け取れないので <code>&amp;mut dyn Write</code> を使う。</td><td><a href="https://rust-lang.github.io/api-guidelines/interoperability.html#c-rw-value">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#hidden-clone"><code>hidden-clone</code></a></td><td>最初の文で引数を複製する関数と、引数の複製を代入するだけの <code>set_〜</code> は、参照ではなく値を受け取る。複製した後も元の引数を使う関数は除く。</td><td><a href="https://rust-lang.github.io/api-guidelines/flexibility.html#c-caller-control">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#free-constructor"><code>free-constructor</code></a></td><td>同じファイルにある型を返す <code>new</code>、<code>new_〜</code>、<code>try_new</code>、<code>try_new_〜</code> は、型の <code>impl</code> の中に書く。テストコードは除く。</td><td><a href="https://rust-lang.github.io/api-guidelines/predictability.html#c-ctor">Rust API Guidelines</a></td></tr>
-<tr><th rowspan="1">型</th><td><a href="#empty-struct-braces"><code>empty-struct-braces</code></a></td><td>フィールドのない構造体は、<code>struct Marker;</code> と書く。<code>Serialize</code> か <code>Deserialize</code> を実装する構造体は、<code>{}</code> を付けないと JSON などでの形が変わるので除く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/items.html#structs-and-unions">Rust Style Guide</a></td></tr>
+<tr><th rowspan="2">型</th><td><a href="#repeated-derive"><code>repeated-derive</code></a></td><td><code>#[derive(...)]</code> は1つにまとめる。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#attributes">Rust Style Guide</a></td></tr>
+<tr><td><a href="#empty-struct-braces"><code>empty-struct-braces</code></a></td><td>フィールドのない構造体は、<code>struct Marker;</code> と書く。<code>Serialize</code> か <code>Deserialize</code> を実装する構造体は、<code>{}</code> を付けないと JSON などでの形が変わるので除く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/items.html#structs-and-unions">Rust Style Guide</a></td></tr>
 </table>
 
 例の中の `// file:` と `# file:` は、ファイルの区切りを表す。
@@ -918,6 +919,31 @@ impl Server {
 ```
 
 ## 型
+
+### repeated-derive
+
+`#[derive(...)]` は1つにまとめる。
+
+悪い例:
+
+```rust
+#[derive(Clone)]
+#[repr(C)]
+#[derive(Debug)]
+pub struct Circle {
+    radius: f64,
+}
+```
+
+良い例:
+
+```rust
+#[derive(Clone, Debug)]
+#[repr(C)]
+pub struct Circle {
+    radius: f64,
+}
+```
 
 ### empty-struct-braces
 

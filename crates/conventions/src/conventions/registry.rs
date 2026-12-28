@@ -42,5 +42,6 @@ pub const ALL: &[Convention] = &[
     Convention::new("borrowed-io").for_files(functions::borrowed_io::check),
     Convention::new("hidden-clone").for_files(functions::hidden_clone::check),
     Convention::new("free-constructor").for_files(functions::free_constructor::check),
+    Convention::new("repeated-derive").for_files(types::repeated_derive::check),
     Convention::new("empty-struct-braces").for_files(types::empty_struct_braces::check),
 ];
