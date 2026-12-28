@@ -2,12 +2,39 @@ use crate::Error;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+const LINK_MODE: &str = "120000 ";
+
 pub fn path_from_root(dir: &Path) -> Result<PathBuf, Error> {
     match run(dir, "rev-parse", &["--show-prefix"]) {
         Ok(path) => Ok(PathBuf::from(path.trim_end_matches(['\r', '\n']))),
         Err(Error::GitFailure { message, .. }) => Err(Error::NoRepository { message }),
         Err(error) => Err(error),
     }
+}
+
+pub fn list_files(root: &Path) -> Result<Vec<PathBuf>, Error> {
+    let options = [
+        "--cached",
+        "--others",
+        "--exclude-standard",
+        "--deduplicate",
+    ];
+    let paths = list_entries(root, &options)?.into_iter();
+    let tracked = list_entries(root, &["--stage"])?;
+    let links = tracked.iter().filter(|entry| entry.starts_with(LINK_MODE));
+    let links = links.filter_map(|entry| entry.split_once('\t'));
+    let links: Vec<PathBuf> = links.map(|(_, path)| PathBuf::from(path)).collect();
+    let is_file = |path: &PathBuf| {
+        let metadata = root.join(path).symlink_metadata();
+        metadata.is_ok_and(|metadata| metadata.is_file()) && !links.contains(path)
+    };
+    Ok(paths.map(PathBuf::from).filter(is_file).collect())
+}
+
+fn list_entries(root: &Path, options: &[&str]) -> Result<Vec<String>, Error> {
+    let entries = run(root, "ls-files", &[&["-z"], options].concat())?;
+    let entries = entries.split_terminator('\0');
+    Ok(entries.map(str::to_owned).collect())
 }
 
 fn run(dir: &Path, subcommand: &str, options: &[&str]) -> Result<String, Error> {
@@ -31,6 +58,7 @@ fn run(dir: &Path, subcommand: &str, options: &[&str]) -> Result<String, Error> 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
 
     #[test]
     fn only_the_root_has_an_empty_path() {
@@ -43,6 +71,44 @@ mod tests {
     }
 
     #[test]
+    fn lists_every_file_that_git_tracks_or_will_track() {
+        let root = testing::create_repository();
+        let root = root.path();
+        for path in ["src/.hidden/a.rs", "src/tracked.rs", "src/gone.rs"] {
+            testing::write_file(root, path, "");
+        }
+        testing::run_git(root, "add .");
+        fs::remove_file(root.join("src/gone.rs")).expect("the file exists");
+        testing::write_file(root, ".gitignore", "/target\nsrc/tracked.rs\n");
+        testing::write_file(root, "target/debug/out.rs", "");
+        testing::write_file(root, "new/README.md", "");
+        let mut paths = list_files(root).expect("the directory is a repository");
+        paths.sort();
+        let expected = [
+            ".gitignore",
+            "new/README.md",
+            "src/.hidden/a.rs",
+            "src/tracked.rs",
+        ];
+        assert_eq!(paths, expected.map(PathBuf::from));
+    }
+
+    #[test]
+    fn links_are_not_files_of_the_repository() {
+        let root = testing::create_repository();
+        let root = root.path();
+        testing::write_file(root, "a.txt", "");
+        testing::write_file(root, "link.rs", "a.txt");
+        testing::run_git(root, "add a.txt");
+        let object = "0123456789012345678901234567890123456789";
+        let mode = LINK_MODE.trim_end();
+        let entry = format!("update-index --add --cacheinfo {mode},{object},link.rs");
+        testing::run_git(root, &entry);
+        let files = list_files(root).expect("the directory is a repository");
+        assert_eq!(files, [PathBuf::from("a.txt")]);
+    }
+
+    #[test]
     fn an_error_says_what_failed() {
         let dir = testing::create_directory();
         let error = path_from_root(dir.path()).expect_err("there is no repository");
@@ -50,5 +116,7 @@ mod tests {
             error.to_string().starts_with("git のリポジトリの"),
             "{error}"
         );
+        let error = list_files(dir.path()).expect_err("there is no repository");
+        assert!(error.to_string().starts_with("`git ls-files`"), "{error}");
     }
 }

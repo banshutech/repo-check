@@ -1,16 +1,24 @@
+use crate::summary;
 use anyhow::bail;
-use repository::git;
+use conventions::Report;
+use repository::{Repository, git};
 use std::env;
+use std::io;
 use std::path::Path;
 use std::process::ExitCode;
 
+const FAILED: u8 = 1;
 const COULD_NOT_CHECK: u8 = 2;
 
 pub fn run() -> ExitCode {
     match run_all_checks() {
-        Ok(()) => {
+        Ok(failures) if failures.is_empty() => {
             eprintln!("すべて成功しました。");
             ExitCode::SUCCESS
+        }
+        Ok(failures) => {
+            eprintln!("次の項目が失敗しました。\n- {}", failures.join("\n- "));
+            ExitCode::from(FAILED)
         }
         Err(error) => {
             eprintln!("エラー: {error:#}");
@@ -19,11 +27,14 @@ pub fn run() -> ExitCode {
     }
 }
 
-fn run_all_checks() -> anyhow::Result<()> {
+fn run_all_checks() -> anyhow::Result<Vec<String>> {
     if env::args_os().len() > 1 {
         bail!("引数は指定できません。`repo-check` とだけ入力してください");
     }
-    require_root(Path::new("."))
+    let root = Path::new(".");
+    require_root(root)?;
+    let repository = Repository::read(root)?;
+    check_conventions(&repository)
 }
 
 fn require_root(dir: &Path) -> anyhow::Result<()> {
@@ -35,4 +46,21 @@ fn require_root(dir: &Path) -> anyhow::Result<()> {
         "リポジトリのルートで実行してください（ここは `{}` です）",
         path.display()
     )
+}
+
+fn check_conventions(repository: &Repository) -> anyhow::Result<Vec<String>> {
+    use std::io::Write;
+
+    let report = Report::new(repository);
+    let mut output = io::stdout().lock();
+    for entry in &report.entries {
+        writeln!(output, "{entry}")?;
+    }
+    eprintln!("{}", summary::describe(&report, repository));
+    if report.entries.is_empty() {
+        Ok(Vec::new())
+    } else {
+        let count = report.entries.len();
+        Ok(vec![format!("コーディング規約: {count} 件")])
+    }
 }
