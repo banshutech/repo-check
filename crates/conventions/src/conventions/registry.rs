@@ -72,4 +72,5 @@ pub const ALL: &[Convention] = &[
     Convention::new("misnamed-macro").for_files(macros::misnamed_macro::check),
     Convention::new("macro-rules-without-braces")
         .for_files(macros::macro_rules_without_braces::check),
+    Convention::new("macro-without-visibility").for_files(macros::macro_without_visibility::check),
 ];
