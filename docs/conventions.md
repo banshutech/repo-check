@@ -32,6 +32,7 @@
 <tr><td><a href="#prelude-module"><code>prelude-module</code></a></td><td><code>*</code> でまとめて <code>use</code> してもらうための <code>prelude</code> モジュールを作らない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#glob-imports">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#path-attribute"><code>path-attribute</code></a></td><td><code>#[path]</code> でファイルの場所を変えない。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/advice.html#modules">Rust Style Guide</a></td></tr>
 <tr><td><a href="#inner-attribute"><code>inner-attribute</code></a></td><td><code>#![...]</code> は、ファイルの先頭にだけ書く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#attributes">Rust Style Guide</a></td></tr>
+<tr><th rowspan="1">命名</th><td><a href="#misspelled-keyword"><code>misspelled-keyword</code></a></td><td>予約語を名前に使いたいときは、<code>krate</code>、<code>konst</code>、<code>strukt</code>、<code>typ</code> のように綴りを崩さず、<code>crate_</code> のように末尾に <code>_</code> を付ける。<code>r#type</code> のようにも書ける。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/advice.html#names">Rust Style Guide</a></td></tr>
 </table>
 
 例の中の `// file:` と `# file:` は、ファイルの区切りを表す。
@@ -519,4 +520,22 @@ pub fn one() -> u8 {
 pub fn one() -> u8 {
     1
 }
+```
+
+## 命名
+
+### misspelled-keyword
+
+予約語を名前に使いたいときは、`krate`、`konst`、`strukt`、`typ` のように綴りを崩さず、`crate_` のように末尾に `_` を付ける。`r#type` のようにも書ける。
+
+悪い例:
+
+```rust
+pub fn load(krate: &Crate) {}
+```
+
+良い例:
+
+```rust
+pub fn load(crate_: &Crate) {}
 ```
