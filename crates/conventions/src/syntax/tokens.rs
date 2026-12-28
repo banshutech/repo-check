@@ -1,6 +1,36 @@
 use proc_macro2::{Ident, LineColumn, Literal, Span, TokenStream, TokenTree};
 use quote::ToTokens;
 
+pub fn is_punct(token: &TokenTree, character: char) -> bool {
+    matches!(token, TokenTree::Punct(punct) if punct.as_char() == character)
+}
+
+pub fn compact_text(node: &impl ToTokens) -> String {
+    compact_stream_text(node.to_token_stream())
+}
+
+fn compact_stream_text(tokens: TokenStream) -> String {
+    let mut text = String::new();
+    let mut follows_word = false;
+    for token in tokens {
+        let is_word = matches!(token, TokenTree::Ident(_) | TokenTree::Literal(_));
+        if follows_word && is_word {
+            text.push(' ');
+        }
+        follows_word = is_word;
+        if let TokenTree::Group(group) = &token {
+            let whole = group.to_string();
+            let mut ends = whole.chars();
+            text.extend(ends.next());
+            text.push_str(&compact_stream_text(group.stream()));
+            text.extend(ends.next_back());
+        } else {
+            text.push_str(&token.to_string());
+        }
+    }
+    text
+}
+
 pub fn flatten(tokens: TokenStream) -> Vec<TokenTree> {
     let mut found = Vec::new();
     for token in tokens {
@@ -64,6 +94,13 @@ mod tests {
 
     fn parse(text: &str) -> Expr {
         syn::parse_str(text).expect("the text is an expression")
+    }
+
+    #[test]
+    fn compact_text_has_a_space_only_between_words() {
+        assert_eq!(compact_text(&parse("&mut  self . a")), "&mut self.a");
+        assert_eq!(compact_text(&parse("f( x , [ 1 ] )")), "f(x,[1])");
+        assert_eq!(compact_text(&parse("x as  u8")), "x as u8");
     }
 
     #[test]
