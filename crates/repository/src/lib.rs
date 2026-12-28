@@ -15,6 +15,7 @@ pub mod file_names;
 pub mod git;
 pub mod license;
 mod line_number;
+mod lint;
 mod manifest;
 pub mod relative_path;
 mod repository;
