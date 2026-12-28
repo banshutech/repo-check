@@ -23,7 +23,7 @@ impl<'ast> ParsedFile<'ast> {
             tokens: &tree.tokens,
             expanded_attributes: &tree.expanded_attributes,
             ast: &tree.file,
-            nodes: Nodes::collect_from(&tree.file),
+            nodes: Nodes::collect_from(&tree.file, &tree.macro_arguments),
         }
     }
 

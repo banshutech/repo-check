@@ -1,12 +1,14 @@
-use super::attributes::{self, ExpandedAttribute};
+use super::attributes::ExpandedAttribute;
+use super::{attributes, nodes};
 use proc_macro2::TokenStream;
 use quote::ToTokens;
-use syn::File;
+use syn::{Expr, File};
 
 pub struct SyntaxTree {
     pub file: File,
     pub tokens: TokenStream,
     pub expanded_attributes: Vec<ExpandedAttribute>,
+    pub macro_arguments: Vec<Expr>,
 }
 
 impl SyntaxTree {
@@ -15,6 +17,7 @@ impl SyntaxTree {
         let tokens = file.to_token_stream();
         Ok(Self {
             expanded_attributes: attributes::expand_in_tokens(tokens.clone()),
+            macro_arguments: nodes::find_macro_arguments(&file),
             tokens,
             file,
         })
