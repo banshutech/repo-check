@@ -4,6 +4,8 @@ use std::env;
 use std::path::Path;
 use std::process::Command;
 
+const CONFUSES_CARGO_MACHETE: &str = "CARGO_PKG_NAME";
+
 const IGNORED_VARIABLES: &[&str] = &["GITLEAKS_CONFIG", "GITLEAKS_CONFIG_TOML"];
 
 pub fn run(check: &Check, root: &Path) -> Result<Outcome, Error> {
@@ -35,7 +37,8 @@ fn build_command(check: &Check, root: &Path) -> Command {
 }
 
 fn is_ignored(variable: &str) -> bool {
-    IGNORED_VARIABLES.contains(&variable)
+    variable == CONFUSES_CARGO_MACHETE
+        || IGNORED_VARIABLES.contains(&variable)
         || variable.ends_with("RUSTFLAGS")
         || variable.ends_with("RUSTDOCFLAGS")
 }

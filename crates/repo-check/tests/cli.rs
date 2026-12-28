@@ -12,6 +12,9 @@ const TABLES: &str = r#"
 [dependencies]
 b = { path = "b" }
 
+[package.metadata.cargo-machete]
+renamed = { b = "other" }
+
 [workspace]
 exclude = ["c"]
 members = ["b"]
@@ -24,6 +27,9 @@ const LIBRARY: &str = r#"[package]
 name = "b"
 edition.workspace = true
 publish = false
+
+[lib]
+name = "other"
 "#;
 
 const LOOSENING_VARIABLES: [(&str, &str); 1] = [("GITLEAKS_CONFIG", ".gitleaks.toml")];
@@ -74,7 +80,7 @@ fn run(root: &Path, args: &[&str]) -> Run {
 
 #[test]
 fn a_repository_without_problems_exits_with_0() {
-    let root = package("pub use b::ONE;\n");
+    let root = package("pub use other::ONE;\n");
     let manifest = format!("{MANIFEST}{TABLES}");
     testing::write_file(root.path(), "Cargo.toml", &manifest);
     testing::write_file(root.path(), "b/Cargo.toml", LIBRARY);

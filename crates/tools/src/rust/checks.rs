@@ -1,4 +1,4 @@
-use super::{cargo, rustfmt};
+use super::{cargo, cargo_machete, rustfmt};
 use crate::definition::check::Check;
 use crate::definition::dir_in_repository::DirInRepository;
 use crate::definition::generated_file::GeneratedFile;
@@ -17,6 +17,7 @@ pub fn list_checks(repository: &Repository) -> Vec<Check> {
         return Vec::new();
     }
     vec![
+        cargo_machete::check(),
         cargo::build_root_workspace(),
         cargo::document_root_workspace(),
         cargo::test_root_workspace(),
