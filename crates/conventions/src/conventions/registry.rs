@@ -46,6 +46,7 @@ pub const ALL: &[Convention] = &[
     Convention::new("manual-derive").for_files(types::manual_derive::check),
     Convention::new("missing-standard-trait").for_files(types::missing_standard_trait::check),
     Convention::new("missing-must-use").for_files(types::missing_must_use::check),
+    Convention::new("try-into-impl").for_files(types::try_into_impl::check),
     Convention::new("empty-debug").for_files(types::empty_debug::check),
     Convention::new("repeated-derive").for_files(types::repeated_derive::check),
     Convention::new("empty-struct-braces").for_files(types::empty_struct_braces::check),
