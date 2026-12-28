@@ -1,5 +1,5 @@
 use super::source_summary::SourceSummary;
-use super::{FilePlace, PublicMethod, TraitImpl};
+use super::{FileKind, FilePlace, PublicMethod, TraitImpl};
 use crate::syntax::SyntaxTree;
 use repository::{CargoTarget, Manifest, Repository, TargetKind, test_names};
 use std::collections::BTreeMap;
@@ -42,7 +42,9 @@ impl<'repository> SourceIndex<'repository> {
 
     fn add_package(&mut self, manifest: &Manifest) {
         let is_test_package = test_names::is_test_dir(&manifest.file.dir);
-        for target in self.repository.cargo_targets(manifest) {
+        let mut targets = self.repository.cargo_targets(manifest);
+        targets.sort_by_key(|target| target.kind);
+        for target in targets {
             let is_test = matches!(target.kind, TargetKind::Test | TargetKind::Bench);
             self.add_target(&target, is_test || is_test_package);
         }
@@ -51,6 +53,7 @@ impl<'repository> SourceIndex<'repository> {
     fn add_target(&mut self, target: &CargoTarget, is_test: bool) {
         for (path, is_test_module) in self.files_of(&target.root) {
             let place = FilePlace {
+                kind: target.kind.into(),
                 is_crate_root: path == target.root,
                 is_test: is_test || is_test_module,
             };
@@ -89,11 +92,29 @@ impl<'repository> SourceIndex<'repository> {
     fn guess_place(&self, path: &Path) -> FilePlace {
         let dir = package_dir(self.repository, path);
         let is_in_src = path.starts_with(dir.join("src"));
+        let kind = if !is_in_src {
+            FileKind::Other
+        } else if self.has_library(path) {
+            FileKind::Library
+        } else {
+            FileKind::Binary
+        };
         let folder = if is_in_src { Some(dir) } else { path.parent() };
         FilePlace {
+            kind,
             is_crate_root: false,
             is_test: folder.is_some_and(test_names::is_test_dir),
         }
+    }
+
+    fn has_library(&self, path: &Path) -> bool {
+        let package = self.repository.package_of(path);
+        package.is_some_and(|package| {
+            let targets = self.repository.cargo_targets(package);
+            targets
+                .iter()
+                .any(|target| target.kind == TargetKind::Library)
+        })
     }
 
     pub fn trait_impls_in(&self, path: &Path) -> &[TraitImpl] {
@@ -133,7 +154,7 @@ mod tests {
             let place = index.place_of(Path::new(path));
             let root = if place.is_crate_root { " root" } else { "" };
             let test = if place.is_test { " test" } else { "" };
-            format!("{path}:{root}{test}")
+            format!("{path}: {:?}{root}{test}", place.kind)
         };
         paths.iter().map(describe).collect()
     }
@@ -166,16 +187,16 @@ mod tests {
             // file: tests/common/mod.rs
         "#;
         let expected = [
-            "build.rs: root",
-            "src/lib.rs: root",
-            "src/shapes/circle.rs:",
-            "src/fixtures/inner.rs: test",
-            "src/main.rs: root",
-            "src/args.rs:",
-            "src/test.rs:",
-            "src/forgotten.rs:",
-            "tests/api.rs: root test",
-            "tests/common/mod.rs: test",
+            "build.rs: Other root",
+            "src/lib.rs: Library root",
+            "src/shapes/circle.rs: Library",
+            "src/fixtures/inner.rs: Library test",
+            "src/main.rs: Binary root",
+            "src/args.rs: Binary",
+            "src/test.rs: Binary",
+            "src/forgotten.rs: Library",
+            "tests/api.rs: Other root test",
+            "tests/common/mod.rs: Other test",
         ];
         let paths = expected.map(|text| text.split(':').next().unwrap_or_default());
         assert_eq!(describe(files, &paths), expected);
@@ -195,7 +216,7 @@ mod tests {
             // file: src/shared.rs
         "#;
         let found = describe(files, &["src/shared.rs"]);
-        assert_eq!(found, ["src/shared.rs:"]);
+        assert_eq!(found, ["src/shared.rs: Binary"]);
     }
 
     #[test]
@@ -209,8 +230,8 @@ mod tests {
         "#;
         let found = describe(files, &["testing/a/src/lib.rs", "scripts/tests/run.rs"]);
         let expected = [
-            "testing/a/src/lib.rs: root test",
-            "scripts/tests/run.rs: test",
+            "testing/a/src/lib.rs: Library root test",
+            "scripts/tests/run.rs: Other test",
         ];
         assert_eq!(found, expected);
     }
