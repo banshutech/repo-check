@@ -16,7 +16,11 @@ pub fn list_checks(repository: &Repository) -> Vec<Check> {
     if !paths.any(|path| file_names::is_rust(path) || file_names::is_manifest(path)) {
         return Vec::new();
     }
-    vec![cargo::build_root_workspace(), cargo::test_root_workspace()]
+    vec![
+        cargo::build_root_workspace(),
+        cargo::document_root_workspace(),
+        cargo::test_root_workspace(),
+    ]
 }
 
 pub fn list_generated_files() -> Vec<GeneratedFile> {
