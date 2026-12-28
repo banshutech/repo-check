@@ -13,7 +13,7 @@ pub struct Report {
 impl Report {
     #[must_use]
     pub fn new(repository: &Repository) -> Self {
-        let mut syntax_errors = encoding_errors(repository);
+        let mut syntax_errors = toml_and_encoding_errors(repository);
         for file in repository.rust_files.values() {
             if let Err(error) = syn::parse_file(&file.text) {
                 syntax_errors.push(syntax_error(file, &error));
@@ -25,8 +25,12 @@ impl Report {
     }
 }
 
-fn encoding_errors(repository: &Repository) -> Vec<Violation> {
+fn toml_and_encoding_errors(repository: &Repository) -> Vec<Violation> {
     let mut violations = Vec::new();
+    for error in &repository.toml_syntax_errors {
+        let message = syntax_error_message(&error.message);
+        violations.push(Violation::on_line(&error.path, error.line, &message));
+    }
     for path in &repository.non_utf8_files {
         let message = "UTF-8 ではないファイルです。UTF-8 で保存してください。";
         violations.push(Violation::on_line(path, LineNumber::FIRST, message));
@@ -76,6 +80,19 @@ mod tests {
             format!("{path}:{line}:{column} {}", entry.convention_id)
         });
         places.collect()
+    }
+
+    #[test]
+    fn a_syntax_error_does_not_stop_the_other_checks() {
+        let files = r"
+            // file: src/a.rs
+            fn ()
+            // file: Cargo.toml
+            [package]
+            name =
+        ";
+        let expected = ["Cargo.toml:2:1 syntax-error", "src/a.rs:1:4 syntax-error"];
+        assert_eq!(places_and_conventions(files), expected);
     }
 
     #[test]

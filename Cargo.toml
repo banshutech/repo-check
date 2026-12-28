@@ -11,6 +11,7 @@ syn = { version = "3", default-features = false, features = ["full", "parsing"] 
 tempfile = "3"
 testing = { path = "crates/testing" }
 thiserror = "2"
+toml = "1"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

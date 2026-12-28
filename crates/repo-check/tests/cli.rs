@@ -83,7 +83,7 @@ fn violations_are_printed_and_exit_with_1() {
     let run = run(root.path(), &[]);
     let violation = "src/lib.rs:1:8: syntax-error: 構文エラーがあります（expected identifier）。修正してください。";
     assert_eq!(run.stdout.lines().next(), Some(violation));
-    let summary = "1 個のファイルを検査し、1 個のファイルに 1 件の違反が見つかりました。";
+    let summary = "2 個のファイルを検査し、1 個のファイルに 1 件の違反が見つかりました。";
     assert!(run.stderr.starts_with(summary), "{}", run.stderr);
     assert_eq!(run.failures().first(), Some(&"- コーディング規約: 1 件"));
     assert_eq!(run.code, Some(1));
