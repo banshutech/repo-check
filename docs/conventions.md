@@ -40,8 +40,9 @@
 <tr><td><a href="#one-letter-word"><code>one-letter-word</code></a></td><td>名前に英字1文字の単語を入れない。最後の単語は1文字でもよく、末尾の <code>_mut</code> は単語に数えない。冠詞の <code>a</code> は使える。</td><td><a href="https://rust-lang.github.io/api-guidelines/naming.html#c-case">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#misnamed-iterator-type"><code>misnamed-iterator-type</code></a></td><td>公開するイテレータの型の名前は、それを返す公開メソッドの名前で終わらせる。<code>iter()</code> が返す型なら、<code>Iter</code> や <code>NodeIter</code> にする。<code>WalkBuilder</code> の <code>build()</code> のように、ビルダーが作るものは除く。</td><td><a href="https://rust-lang.github.io/api-guidelines/naming.html#c-iter-ty">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#misspelled-keyword"><code>misspelled-keyword</code></a></td><td>予約語を名前に使いたいときは、<code>krate</code>、<code>konst</code>、<code>strukt</code>、<code>typ</code> のように綴りを崩さず、<code>crate_</code> のように末尾に <code>_</code> を付ける。<code>r#type</code> のようにも書ける。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/advice.html#names">Rust Style Guide</a></td></tr>
-<tr><th rowspan="3">関数</th><td><a href="#borrowed-container"><code>borrowed-container</code></a></td><td><code>&amp;OsString</code> や <code>Option&lt;&amp;String&gt;</code> のようなコンテナへの参照ではなく、<code>&amp;OsStr</code> や <code>Option&lt;&amp;str&gt;</code> のように中身への参照を受け取る。<code>&amp;String</code>、<code>&amp;Vec&lt;T&gt;</code>、<code>&amp;PathBuf</code> は Clippy が検査する。</td><td><a href="https://google.github.io/styleguide/rustguide.html#flexible-references">Google Rust Style Guide</a></td></tr>
+<tr><th rowspan="4">関数</th><td><a href="#borrowed-container"><code>borrowed-container</code></a></td><td><code>&amp;OsString</code> や <code>Option&lt;&amp;String&gt;</code> のようなコンテナへの参照ではなく、<code>&amp;OsStr</code> や <code>Option&lt;&amp;str&gt;</code> のように中身への参照を受け取る。<code>&amp;String</code>、<code>&amp;Vec&lt;T&gt;</code>、<code>&amp;PathBuf</code> は Clippy が検査する。</td><td><a href="https://google.github.io/styleguide/rustguide.html#flexible-references">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#into-parameter"><code>into-parameter</code></a></td><td>アプリケーションの関数は、<code>impl Into&lt;T&gt;</code> や <code>Option&lt;impl Into&lt;T&gt;&gt;</code> ではなく、<code>T</code> や <code>Option&lt;T&gt;</code> を受け取る。</td><td><a href="https://google.github.io/styleguide/rustguide.html#accepting-into">Google Rust Style Guide</a></td></tr>
+<tr><td><a href="#cloning-getter"><code>cloning-getter</code></a></td><td>getter は、<code>String</code> や <code>Vec</code> のような、複製に手間のかかるフィールドの参照を返す。複製を返すメソッドの名前は <code>to_</code> で始める。<code>#[wasm_bindgen]</code> のようなマクロが付いた <code>impl</code> は除く。</td><td><a href="https://google.github.io/styleguide/rustguide.html#getters-and-setters">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#borrowed-io"><code>borrowed-io</code></a></td><td><code>R: Read</code> や <code>impl Write</code> の引数は、<code>&amp;mut</code> ではなく値で受け取る。<code>R: Read + Clone</code> のように、<code>&amp;mut R</code> にはないトレイトも必要なときは除く。再帰する関数は、値で受け取れないので <code>&amp;mut dyn Write</code> を使う。</td><td><a href="https://rust-lang.github.io/api-guidelines/interoperability.html#c-rw-value">Rust API Guidelines</a></td></tr>
 </table>
 
@@ -803,6 +804,34 @@ fn greet(name: String) {}
 
 fn main() {
     greet("Ferris".into());
+}
+```
+
+### cloning-getter
+
+getter は、`String` や `Vec` のような、複製に手間のかかるフィールドの参照を返す。複製を返すメソッドの名前は `to_` で始める。`#[wasm_bindgen]` のようなマクロが付いた `impl` は除く。
+
+悪い例:
+
+```rust
+impl Player {
+    pub fn name(&self) -> String {
+        self.name.clone()
+    }
+}
+```
+
+良い例:
+
+```rust
+impl Player {
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    pub fn to_name(&self) -> String {
+        self.name.clone()
+    }
 }
 ```
 

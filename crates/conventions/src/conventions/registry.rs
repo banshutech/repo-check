@@ -38,5 +38,6 @@ pub const ALL: &[Convention] = &[
     Convention::new("misspelled-keyword").for_files(naming::misspelled_keyword::check),
     Convention::new("borrowed-container").for_files(functions::borrowed_container::check),
     Convention::new("into-parameter").for_files(functions::into_parameter::check),
+    Convention::new("cloning-getter").for_files(functions::cloning_getter::check),
     Convention::new("borrowed-io").for_files(functions::borrowed_io::check),
 ];
