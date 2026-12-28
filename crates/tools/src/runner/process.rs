@@ -1,0 +1,64 @@
+use crate::Error;
+use crate::definition::check::{Check, Outcome};
+use std::env;
+use std::path::Path;
+use std::process::Command;
+
+const IGNORED_VARIABLES: &[&str] = &["GITLEAKS_CONFIG", "GITLEAKS_CONFIG_TOML"];
+
+pub fn run(check: &Check, root: &Path) -> Result<Outcome, Error> {
+    let mut command = build_command(check, root);
+    command.args(&check.arguments);
+    let status = command.status().map_err(|source| Error::Start {
+        program: check.program.clone(),
+        source,
+    })?;
+    Ok(if status.success() {
+        Outcome::Succeeded
+    } else {
+        Outcome::Failed
+    })
+}
+
+fn build_command(check: &Check, root: &Path) -> Command {
+    let mut command = Command::new(&check.program);
+    command.current_dir(root);
+    for (name, _) in env::vars_os() {
+        if is_ignored(&name.to_string_lossy()) {
+            command.env_remove(name);
+        }
+    }
+    command
+}
+
+fn is_ignored(variable: &str) -> bool {
+    IGNORED_VARIABLES.contains(&variable)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn check(command: &str) -> Check {
+        Check::new("test", command)
+    }
+
+    fn run_here(check: &Check) -> Result<Outcome, Error> {
+        run(check, Path::new(env!("CARGO_MANIFEST_DIR")))
+    }
+
+    #[test]
+    fn success_is_decided_by_the_exit_code() {
+        let run = |command: &str| run_here(&check(command));
+        assert!(matches!(run("cargo --version"), Ok(Outcome::Succeeded)));
+        assert!(matches!(run("cargo no-such-command"), Ok(Outcome::Failed)));
+        let error = run("no-such-program").expect_err("the program does not exist");
+        assert!(error.to_string().contains("`no-such-program`"), "{error}");
+    }
+
+    #[test]
+    fn variables_that_change_the_result_are_ignored() {
+        assert!(is_ignored("GITLEAKS_CONFIG"));
+        assert!(!is_ignored("PATH") && !is_ignored("CARGO_TARGET_DIR"));
+    }
+}

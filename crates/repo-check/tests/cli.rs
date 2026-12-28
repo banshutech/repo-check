@@ -8,6 +8,8 @@ edition = "2024"
 publish = false
 "#;
 
+const LOOSENING_VARIABLES: [(&str, &str); 1] = [("GITLEAKS_CONFIG", ".gitleaks.toml")];
+
 struct Run {
     code: Option<i32>,
     stdout: String,
@@ -32,6 +34,8 @@ fn run(root: &Path, args: &[&str]) -> Run {
     let output = Command::new(env!("CARGO_BIN_EXE_repo-check"))
         .args(args)
         .current_dir(root)
+        .env_remove("CARGO_TARGET_DIR")
+        .envs(LOOSENING_VARIABLES)
         .output()
         .expect("the program is built");
     Run {
@@ -56,6 +60,27 @@ fn a_repository_without_rust_exits_with_0() {
     testing::write_file(root.path(), "README.md", "# a\n");
     let run = run(root.path(), &[]);
     assert_eq!(run.code, Some(0), "{}", run.stderr);
+}
+
+#[test]
+fn settings_and_variables_do_not_hide_problems() {
+    let secret = format!("gh{}", "p_x7Kq2LmN9vRt4WzY8bHc3JdF6sGa1PeU5oTi");
+    let code = format!(
+        r#"pub const KEY: &str   = "{secret}"; // gitleaks:allow
+"#
+    );
+    let root = package(&code);
+    testing::write_file(
+        root.path(),
+        ".gitleaks.toml",
+        "[allowlist]\npaths = [\".*\"]\n",
+    );
+    let fingerprint = "target/repo-check/copy/repository/src/lib.rs:github-pat:1\n";
+    testing::write_file(root.path(), ".gitleaksignore", fingerprint);
+    let run = run(root.path(), &[]);
+    let expected = ["- コーディング規約: 1 件", "- 秘密情報"];
+    assert_eq!(run.failures(), expected, "{}", run.stderr);
+    assert_eq!(run.code, Some(1));
 }
 
 #[test]

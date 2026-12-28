@@ -13,11 +13,11 @@ const COULD_NOT_CHECK: u8 = 2;
 pub fn run() -> ExitCode {
     match run_all_checks() {
         Ok(failures) if failures.is_empty() => {
-            eprintln!("すべて成功しました。");
+            eprintln!("\nすべて成功しました。");
             ExitCode::SUCCESS
         }
         Ok(failures) => {
-            eprintln!("次の項目が失敗しました。\n- {}", failures.join("\n- "));
+            eprintln!("\n次の項目が失敗しました。\n- {}", failures.join("\n- "));
             ExitCode::from(FAILED)
         }
         Err(error) => {
@@ -34,7 +34,9 @@ fn run_all_checks() -> anyhow::Result<Vec<String>> {
     let root = Path::new(".");
     require_root(root)?;
     let repository = Repository::read(root)?;
-    check_conventions(&repository)
+    let mut failures = check_conventions(&repository)?;
+    failures.extend(tools::run_checks(root, &repository)?);
+    Ok(failures)
 }
 
 fn require_root(dir: &Path) -> anyhow::Result<()> {
