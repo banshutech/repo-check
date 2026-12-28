@@ -11,6 +11,7 @@ pub use workspace::Workspace;
 mod cargo_target;
 mod dependency;
 mod error;
+mod features;
 pub mod file_names;
 pub mod git;
 pub mod license;

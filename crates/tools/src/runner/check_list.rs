@@ -39,6 +39,7 @@ mod tests {
             checks.map(|check| check.dir.as_path()).collect()
         };
         assert_eq!(dirs("lint"), ["", "b", "c/fuzz"].map(Path::new));
+        assert_eq!(dirs("lint（本番コード）"), ["", "b"].map(Path::new));
         assert_eq!(dirs("テスト"), [""].map(Path::new));
     }
 

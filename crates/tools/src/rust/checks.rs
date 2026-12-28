@@ -24,8 +24,7 @@ pub fn list_checks(repository: &Repository) -> Vec<Check> {
     }
     checks.push(cargo::build_root_workspace());
     for workspace in &workspaces {
-        let dir = DirInRepository::of_workspace(workspace);
-        checks.push(clippy::checks::check(&dir));
+        checks.extend(clippy::checks::list_checks(workspace));
     }
     checks.push(cargo::document_root_workspace());
     checks.push(cargo::test_root_workspace());
