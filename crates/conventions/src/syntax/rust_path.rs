@@ -1,0 +1,29 @@
+use syn::Path;
+use syn::ext::IdentExt;
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct RustPath {
+    names: Vec<String>,
+}
+
+impl RustPath {
+    pub fn new(path: &Path) -> Self {
+        let names = path.segments.iter().map(|segment| segment.ident.unraw());
+        Self {
+            names: names.map(|name| name.to_string()).collect(),
+        }
+    }
+
+    pub fn is(&self, path: &str) -> bool {
+        self.names.iter().eq(path.split("::"))
+    }
+}
+
+pub fn path_is(path: &Path, name: &str) -> bool {
+    RustPath::new(path).is(name)
+}
+
+pub fn last_name_is(path: &Path, name: &str) -> bool {
+    let last = path.segments.last();
+    last.is_some_and(|segment| segment.ident == name)
+}
