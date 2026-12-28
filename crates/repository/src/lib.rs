@@ -6,8 +6,10 @@ pub use repository::Repository;
 pub use target_table::TargetTable;
 pub use text_file::TextFile;
 pub use toml_file::{TomlFile, TomlSyntaxError};
+pub use workspace::Workspace;
 
 mod cargo_target;
+mod dependency;
 mod error;
 pub mod file_names;
 pub mod git;
@@ -21,3 +23,5 @@ pub mod test_names;
 mod text_file;
 mod toml_file;
 pub mod toml_values;
+mod workspace;
+mod workspace_members;
