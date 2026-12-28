@@ -39,6 +39,22 @@ impl<'text> ManifestLayout<'text> {
         lines.map(|(index, line)| (LineNumber::from_index(index), *line))
     }
 
+    pub fn text_of_line(&self, number: LineNumber) -> &'text str {
+        self.lines[number.index()]
+    }
+
+    pub fn before(&self, number: LineNumber) -> &[&'text str] {
+        &self.lines[..number.index()]
+    }
+
+    pub fn after(&self, number: LineNumber) -> &[&'text str] {
+        &self.lines[(number.index() + 1)..]
+    }
+
+    pub fn texts(&self, first: LineNumber, last: LineNumber) -> &[&'text str] {
+        &self.lines[first.index()..=last.index()]
+    }
+
     pub fn is_inside_value(&self, line: LineNumber) -> bool {
         let mut values = self.multi_line_values.iter();
         values.any(|value| value.first < line && line <= value.last)

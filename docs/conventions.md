@@ -75,7 +75,8 @@
 <tr><th rowspan="3">マクロ</th><td><a href="#misnamed-macro"><code>misnamed-macro</code></a></td><td>マクロは snake_case、derive マクロは PascalCase で名付ける。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/advice.html#names">Rust Style Guide</a></td></tr>
 <tr><td><a href="#macro-rules-without-braces"><code>macro-rules-without-braces</code></a></td><td><code>macro_rules!</code> は <code>{}</code> で囲む。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/items.html#macro_rules">Rust Style Guide</a></td></tr>
 <tr><td><a href="#macro-without-visibility"><code>macro-without-visibility</code></a></td><td>型を定義する公開マクロは、属性と可視性も受け取る。</td><td><a href="https://rust-lang.github.io/api-guidelines/macros.html#c-macro-attr">Rust API Guidelines</a></td></tr>
-<tr><th rowspan="3">Cargo.toml</th><td><a href="#unordered-manifest"><code>unordered-manifest</code></a></td><td><code>[package]</code> を先頭に置き、キーは名前順に並べる。<code>[package]</code> では、<code>name</code> と <code>version</code> を最初に、<code>description</code> を最後に書く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/cargo.html#formatting-conventions">Rust Style Guide</a></td></tr>
+<tr><th rowspan="4">Cargo.toml</th><td><a href="#misformatted-manifest"><code>misformatted-manifest</code></a></td><td><code>Cargo.toml</code> を、Rust Style Guide の書き方にそろえる。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/cargo.html#formatting-conventions">Rust Style Guide</a></td></tr>
+<tr><td><a href="#unordered-manifest"><code>unordered-manifest</code></a></td><td><code>[package]</code> を先頭に置き、キーは名前順に並べる。<code>[package]</code> では、<code>name</code> と <code>version</code> を最初に、<code>description</code> を最後に書く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/cargo.html#formatting-conventions">Rust Style Guide</a></td></tr>
 <tr><td><a href="#rust-in-package-name"><code>rust-in-package-name</code></a></td><td>パッケージ名に <code>rs</code> や <code>rust</code> を付けない。</td><td><a href="https://rust-lang.github.io/api-guidelines/naming.html#c-case">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#old-edition"><code>old-edition</code></a></td><td><code>edition</code> は 2024 にする。</td><td>独自</td></tr>
 </table>
@@ -1725,6 +1726,44 @@ macro_rules! define_id {
 ```
 
 ## Cargo.toml
+
+### misformatted-manifest
+
+`Cargo.toml` を、Rust Style Guide の書き方にそろえる。
+
+次のことを調べる。
+
+- `[...]` の前にだけ、空行を1行入れる。
+- キーは字下げせず、不要な引用符を付けない。`=` の前後に空白を1つずつ入れる。行末に空白を残さない。
+- 1行は100文字以内にする。値が URL だけの行と、`[...]` の行は除く。
+- 1行に収まる配列と、`[dependencies.名前]` のような依存のテーブルは、1行で書く。コメントのあるものは除く。
+- 収まらない配列は、要素を4文字下げて1行に1つずつ書き、末尾に `,` を付ける。
+- `{ ... }` のテーブルは、途中で改行しない。
+- 改行を含む文字列は、`\n` ではなく `"""` で書く。
+
+悪い例:
+
+```toml
+# file: Cargo.toml
+[package]
+name="app"
+
+  edition = "2024"
+[dependencies]
+serde = "1"
+```
+
+良い例:
+
+```toml
+# file: Cargo.toml
+[package]
+name = "app"
+edition = "2024"
+
+[dependencies]
+serde = "1"
+```
 
 ### unordered-manifest
 

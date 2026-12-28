@@ -26,6 +26,11 @@ impl LineNumber {
     pub fn get(self) -> usize {
         self.0
     }
+
+    #[must_use]
+    pub fn index(self) -> usize {
+        self.0 - 1
+    }
 }
 
 impl Display for LineNumber {
@@ -39,11 +44,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn numbers_start_at_one() {
+    fn numbers_start_at_one_and_indexes_at_zero() {
         assert_eq!(LineNumber::from_index(0), LineNumber::FIRST);
         assert_eq!(LineNumber::new(0), LineNumber::FIRST);
         let third = LineNumber::new(3);
-        assert_eq!(third.get(), 3);
+        assert_eq!((third.get(), third.index()), (3, 2));
         assert_eq!(third.to_string(), "3");
     }
 
