@@ -10,6 +10,10 @@ description = "リポジトリの規約をまとめて検査するためのCLI�
 
 [dependencies]
 anyhow.workspace = true
+repository.workspace = true
+
+[dev-dependencies]
+testing.workspace = true
 
 [lints]
 workspace = true
