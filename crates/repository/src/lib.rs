@@ -1,4 +1,4 @@
-pub use cargo_target::{CargoTarget, TargetKind};
+pub use cargo_target::{CargoTarget, TargetKind, UnlistedTarget};
 pub use error::Error;
 pub use line_number::LineNumber;
 pub use manifest::Manifest;

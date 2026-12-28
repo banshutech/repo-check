@@ -17,6 +17,7 @@ pub const ALL: &[Convention] = &[
         .for_repository(general::code_outside_rs_file::check_repository),
     Convention::new("disabled-code").for_files(general::disabled_code::check),
     Convention::new("ignored-test").for_files(general::ignored_test::check),
+    Convention::new("disabled-tests").for_targets(general::disabled_tests::check),
     Convention::new("code-before-main").for_files(general::code_before_main::check),
     Convention::new("unstable-feature").for_files(general::unstable_feature::check),
     Convention::new("invisible-character").for_files(general::invisible_character::check),

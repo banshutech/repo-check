@@ -3,6 +3,7 @@ pub mod code_outside_rs_file;
 pub mod comment;
 pub mod comment_lint;
 pub mod disabled_code;
+pub mod disabled_tests;
 pub mod ignored_test;
 pub mod invisible_character;
 pub mod lint_suppression;

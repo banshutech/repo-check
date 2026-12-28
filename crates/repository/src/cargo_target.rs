@@ -10,6 +10,8 @@ const DISCOVERED: [Discovery; 4] = [
     Discovery::new(TargetKind::Bench, "bench", "benches", "autobenches"),
 ];
 
+const LIBRARY_SWITCH: &str = "autolib";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum TargetKind {
     Library,
@@ -21,9 +23,17 @@ pub enum TargetKind {
 }
 
 #[derive(Debug)]
-pub struct CargoTarget {
+pub struct CargoTarget<'text> {
     pub kind: TargetKind,
     pub root: PathBuf,
+    pub table: Option<TargetTable<'text>>,
+}
+
+#[derive(Debug)]
+pub struct UnlistedTarget {
+    pub kind: TargetKind,
+    pub root: PathBuf,
+    pub hidden_by: &'static str,
 }
 
 struct Discovery {
@@ -51,7 +61,7 @@ impl Discovery {
 
 impl Repository {
     #[must_use]
-    pub fn cargo_targets(&self, manifest: &Manifest) -> Vec<CargoTarget> {
+    pub fn cargo_targets<'text>(&self, manifest: &'text Manifest) -> Vec<CargoTarget<'text>> {
         let mut found = Vec::new();
         found.extend(self.library(manifest));
         found.extend(self.build_script(manifest));
@@ -63,6 +73,7 @@ impl Repository {
                 found.push(CargoTarget {
                     kind: discovery.kind,
                     root,
+                    table: Some(table),
                 });
             }
             if is_on(manifest, discovery.switch) {
@@ -71,29 +82,60 @@ impl Repository {
                 found.extend(discovered.into_iter().map(|root| CargoTarget {
                     kind: discovery.kind,
                     root,
+                    table: None,
                 }));
             }
         }
         found
     }
 
-    fn library(&self, manifest: &Manifest) -> Option<CargoTarget> {
+    #[must_use]
+    pub fn unlisted_targets(&self, manifest: &Manifest) -> Vec<UnlistedTarget> {
+        let listed = self.cargo_targets(manifest);
+        let mut found = Vec::new();
+        let library = manifest.file.dir.join("src/lib.rs");
+        let has_library = manifest.file.table.contains_key("lib");
+        if !has_library
+            && !is_on(manifest, LIBRARY_SWITCH)
+            && self.rust_files.contains_key(&library)
+        {
+            found.push(UnlistedTarget {
+                kind: TargetKind::Library,
+                root: library,
+                hidden_by: LIBRARY_SWITCH,
+            });
+        }
+        for discovery in DISCOVERED {
+            let mut roots = self.discover_roots(manifest, &discovery);
+            roots.retain(|root| !listed.iter().any(|target| target.root == *root));
+            found.extend(roots.into_iter().map(|root| UnlistedTarget {
+                kind: discovery.kind,
+                root,
+                hidden_by: discovery.switch,
+            }));
+        }
+        found
+    }
+
+    fn library<'text>(&self, manifest: &'text Manifest) -> Option<CargoTarget<'text>> {
         let table = manifest.target_tables("lib").pop();
         let path = table.as_ref().and_then(|table| table.text("path"));
         let root = relative_path::resolve(&manifest.file.dir, path.unwrap_or("src/lib.rs"));
-        let is_there = table.is_some() || is_on(manifest, "autolib");
+        let is_there = table.is_some() || is_on(manifest, LIBRARY_SWITCH);
         (is_there && self.rust_files.contains_key(&root)).then_some(CargoTarget {
             kind: TargetKind::Library,
             root,
+            table,
         })
     }
 
-    fn build_script(&self, manifest: &Manifest) -> Option<CargoTarget> {
+    fn build_script<'text>(&self, manifest: &'text Manifest) -> Option<CargoTarget<'text>> {
         let path = manifest.file.text_at("package", "build");
         let root = relative_path::resolve(&manifest.file.dir, path.unwrap_or("build.rs"));
         (is_on(manifest, "build") && self.rust_files.contains_key(&root)).then_some(CargoTarget {
             kind: TargetKind::BuildScript,
             root,
+            table: None,
         })
     }
 
@@ -228,5 +270,11 @@ mod tests {
         ];
         let expected = expected.map(|(kind, root)| (kind, root.to_owned()));
         assert_eq!(roots(&repository), expected);
+        let unlisted = repository.unlisted_targets(&repository.manifests[0]);
+        let unlisted: Vec<(&Path, &str)> = unlisted
+            .iter()
+            .map(|target| (target.root.as_path(), target.hidden_by))
+            .collect();
+        assert_eq!(unlisted, [(Path::new("src/bin/hidden.rs"), "autobins")]);
     }
 }
