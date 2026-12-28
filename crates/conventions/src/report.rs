@@ -1,0 +1,88 @@
+use crate::report_entry::ReportEntry;
+use crate::violation::Violation;
+use proc_macro2::Span;
+use repository::{LineNumber, Repository, TextFile};
+
+const SYNTAX_ERROR: &str = "syntax-error";
+
+#[derive(Debug)]
+pub struct Report {
+    pub entries: Vec<ReportEntry>,
+}
+
+impl Report {
+    #[must_use]
+    pub fn new(repository: &Repository) -> Self {
+        let mut syntax_errors = encoding_errors(repository);
+        for file in repository.rust_files.values() {
+            if let Err(error) = syn::parse_file(&file.text) {
+                syntax_errors.push(syntax_error(file, &error));
+            }
+        }
+        let mut entries = label(syntax_errors, SYNTAX_ERROR);
+        entries.sort();
+        Self { entries }
+    }
+}
+
+fn encoding_errors(repository: &Repository) -> Vec<Violation> {
+    let mut violations = Vec::new();
+    for path in &repository.non_utf8_files {
+        let message = "UTF-8 ではないファイルです。UTF-8 で保存してください。";
+        violations.push(Violation::on_line(path, LineNumber::FIRST, message));
+    }
+    violations
+}
+
+fn syntax_error(file: &TextFile, error: &syn::Error) -> Violation {
+    let message = syntax_error_message(&error.to_string());
+    let span: Span = error.span();
+    let is_at_the_end = span.byte_range() == (0..0);
+    if is_at_the_end {
+        let last_line = LineNumber::new(file.text.lines().count());
+        return Violation::on_line(&file.path, last_line, &message);
+    }
+    let start = span.start();
+    Violation {
+        path: file.path.clone(),
+        line: LineNumber::new(start.line),
+        column: start.column + 1,
+        message,
+    }
+}
+
+fn syntax_error_message(reason: &str) -> String {
+    format!("構文エラーがあります（{reason}）。修正してください。")
+}
+
+fn label(violations: Vec<Violation>, convention_id: &'static str) -> Vec<ReportEntry> {
+    let entries = violations.into_iter().map(|violation| ReportEntry {
+        violation,
+        convention_id,
+    });
+    entries.collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::sample_report;
+
+    fn places_and_conventions(files: &str) -> Vec<String> {
+        let entries = sample_report::all_entries(files).into_iter();
+        let places = entries.map(|entry| {
+            let Violation { line, column, .. } = entry.violation;
+            let path = entry.path().display();
+            format!("{path}:{line}:{column} {}", entry.convention_id)
+        });
+        places.collect()
+    }
+
+    #[test]
+    fn a_file_that_ends_too_early_is_reported_at_its_end() {
+        let files = "// file: src/a.rs\nfn a() {}\n\npub struct S\n";
+        assert_eq!(places_and_conventions(files), ["src/a.rs:3:1 syntax-error"]);
+        let files = "// file: src/a.rs\nfn (\n";
+        assert_eq!(places_and_conventions(files), ["src/a.rs:1:4 syntax-error"]);
+    }
+}

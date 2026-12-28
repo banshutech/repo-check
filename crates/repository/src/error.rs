@@ -1,4 +1,5 @@
 use std::io;
+use std::path::PathBuf;
 use std::string::FromUtf8Error;
 
 #[derive(Debug, thiserror::Error)]
@@ -14,4 +15,6 @@ pub enum Error {
         subcommand: String,
         source: FromUtf8Error,
     },
+    #[error("`{path}` を読み込めません")]
+    Read { path: PathBuf, source: io::Error },
 }

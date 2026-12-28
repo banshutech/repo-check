@@ -1,9 +1,31 @@
 use std::path::Path;
 use std::process::Command;
+use testing::TempDir;
+
+const MANIFEST: &str = r#"[package]
+name = "a"
+edition = "2024"
+publish = false
+"#;
 
 struct Run {
     code: Option<i32>,
+    stdout: String,
     stderr: String,
+}
+
+impl Run {
+    fn failures(&self) -> Vec<&str> {
+        let failures = self.stderr.split_once("次の項目が失敗しました。\n");
+        failures.map_or_else(Vec::new, |(_, failures)| failures.lines().collect())
+    }
+}
+
+fn package(lib: &str) -> TempDir {
+    let root = testing::create_repository();
+    testing::write_file(root.path(), "Cargo.toml", MANIFEST);
+    testing::write_file(root.path(), "src/lib.rs", lib);
+    root
 }
 
 fn run(root: &Path, args: &[&str]) -> Run {
@@ -14,17 +36,26 @@ fn run(root: &Path, args: &[&str]) -> Run {
         .expect("the program is built");
     Run {
         code: output.status.code(),
+        stdout: String::from_utf8(output.stdout).expect("the output is UTF-8"),
         stderr: String::from_utf8(output.stderr).expect("the output is UTF-8"),
     }
 }
 
 #[test]
 fn a_repository_without_problems_exits_with_0() {
-    let root = testing::create_repository();
+    let root = package("pub const ONE: u8 = 1;\n");
     let run = run(root.path(), &[]);
     assert_eq!(run.code, Some(0), "{}", run.stderr);
     let message = "すべて成功しました。\n";
     assert!(run.stderr.ends_with(message), "{}", run.stderr);
+}
+
+#[test]
+fn a_repository_without_rust_exits_with_0() {
+    let root = testing::create_repository();
+    testing::write_file(root.path(), "README.md", "# a\n");
+    let run = run(root.path(), &[]);
+    assert_eq!(run.code, Some(0), "{}", run.stderr);
 }
 
 #[test]
@@ -47,8 +78,20 @@ fn a_folder_outside_a_repository_cannot_be_checked() {
 }
 
 #[test]
+fn violations_are_printed_and_exit_with_1() {
+    let root = package("pub fn () {}\n");
+    let run = run(root.path(), &[]);
+    let violation = "src/lib.rs:1:8: syntax-error: 構文エラーがあります（expected identifier）。修正してください。";
+    assert_eq!(run.stdout.lines().next(), Some(violation));
+    let summary = "1 個のファイルを検査し、1 個のファイルに 1 件の違反が見つかりました。";
+    assert!(run.stderr.starts_with(summary), "{}", run.stderr);
+    assert_eq!(run.failures().first(), Some(&"- コーディング規約: 1 件"));
+    assert_eq!(run.code, Some(1));
+}
+
+#[test]
 fn arguments_exit_with_2() {
-    let root = testing::create_repository();
+    let root = package("");
     let run = run(root.path(), &["--help"]);
     let message = "エラー: 引数は指定できません。`repo-check` とだけ入力してください\n";
     assert_eq!(run.stderr, message);
