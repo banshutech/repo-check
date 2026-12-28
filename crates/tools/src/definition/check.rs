@@ -1,5 +1,6 @@
 use super::dir_in_repository::DirInRepository;
 use super::environment_variable::EnvironmentVariable;
+use super::required_tool::RequiredTool;
 use std::path::Path;
 use std::process::Output;
 
@@ -13,6 +14,7 @@ pub struct Check {
     pub build_role: BuildRole,
     pub success_condition: SuccessCondition,
     pub variables: Vec<EnvironmentVariable>,
+    pub required_tools: Vec<RequiredTool>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -37,6 +39,7 @@ pub enum Outcome {
 impl Check {
     pub fn new(name: &'static str, dir: &DirInRepository, command: &str) -> Self {
         let (program, arguments) = command.split_once(' ').unwrap_or((command, ""));
+        let version_command = format!("{program} --version");
         Self {
             name,
             dir: dir.clone(),
@@ -46,6 +49,7 @@ impl Check {
             build_role: BuildRole::Independent,
             success_condition: SuccessCondition::ExitCodes(&[0]),
             variables: Vec::new(),
+            required_tools: vec![RequiredTool::new(program, &version_command)],
         }
     }
 
@@ -61,6 +65,11 @@ impl Check {
 
     pub fn with_variable(mut self, name: &'static str, value: String) -> Self {
         self.variables.push(EnvironmentVariable { name, value });
+        self
+    }
+
+    pub fn with_required_tool(mut self, tool: RequiredTool) -> Self {
+        self.required_tools.push(tool);
         self
     }
 

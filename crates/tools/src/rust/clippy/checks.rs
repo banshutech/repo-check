@@ -2,6 +2,7 @@ use super::{casts, lints};
 use crate::definition::check::Check;
 use crate::definition::dir_in_repository::DirInRepository;
 use crate::definition::generated_file::GeneratedFile;
+use crate::definition::required_tool::RequiredTool;
 use crate::definition::scratch_dir;
 use repository::{Manifest, Workspace, test_names};
 
@@ -10,10 +11,12 @@ pub fn list_checks(workspace: &Workspace<'_>) -> Vec<Check> {
     let mut checks = vec![all_code_check(&dir)];
     checks.extend(production_check(workspace, &dir));
     checks.push(casts::check(&dir));
+    let clippy = RequiredTool::new("clippy", "cargo clippy --version");
     let settings_dir = dir.path_to(scratch_dir::PATH);
     let complete = |check: Check| {
         let check = check.with_variable("CLIPPY_CONF_DIR", settings_dir.clone());
-        check.needing_build()
+        let check = check.needing_build();
+        check.with_required_tool(clippy.clone())
     };
     checks.into_iter().map(complete).collect()
 }

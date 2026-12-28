@@ -5,6 +5,8 @@ use std::path::PathBuf;
 pub enum Error {
     #[error("`{program}` を起動できません。インストールされているか確認してください")]
     Start { program: String, source: io::Error },
+    #[error("次のツールを使用できません。インストールと設定を確認してください\n- {tools}")]
+    MissingTools { tools: String },
     #[error("結果を出力できません")]
     Print { source: io::Error },
     #[error("`{path}` を読み込めません")]
