@@ -1,3 +1,4 @@
+pub use function::{Function, Owner};
 pub use nodes::Nodes;
 pub use parsed_file::ParsedFile;
 pub use rust_path::RustPath;

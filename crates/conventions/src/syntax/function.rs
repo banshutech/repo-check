@@ -1,15 +1,15 @@
-use super::Nodes;
-use syn::{Block, ImplItem, ItemImpl, Signature, TraitItem};
+use super::{Nodes, types};
+use syn::{Block, Ident, ImplItem, ItemImpl, Signature, TraitItem, Type};
 
 pub struct Function<'ast> {
     pub signature: &'ast Signature,
     pub body: Option<&'ast Block>,
-    pub owner: Owner,
+    pub owner: Owner<'ast>,
 }
 
-pub enum Owner {
+pub enum Owner<'ast> {
     Module,
-    Type,
+    Type(&'ast ItemImpl),
     Trait,
     TraitImpl,
 }
@@ -24,12 +24,42 @@ impl<'ast> Function<'ast> {
                     body: Some(&item.block),
                     owner: match block.trait_ {
                         Some(_) => Owner::TraitImpl,
-                        None => Owner::Type,
+                        None => Owner::Type(block),
                     },
                 });
             }
         }
         found
+    }
+
+    pub fn name(&self) -> String {
+        self.signature.ident.to_string()
+    }
+
+    pub fn return_type(&self) -> Option<&'ast Type> {
+        types::return_type(&self.signature.output)
+    }
+
+    pub fn returns_self(&self) -> bool {
+        let made = self.return_type().map(types::constructed_type);
+        made.is_some_and(|made| self.is_own_type(made))
+    }
+
+    pub fn is_own_type(&self, ty: &Type) -> bool {
+        let own = self.own_type_name();
+        types::local_name(ty).is_some_and(|name| name == "Self" || own == Some(name))
+    }
+
+    fn own_type_name(&self) -> Option<&'ast Ident> {
+        match self.owner {
+            Owner::Type(block) => types::name(&block.self_ty),
+            Owner::Module | Owner::Trait | Owner::TraitImpl => None,
+        }
+    }
+
+    pub fn is_fallible(&self) -> bool {
+        self.return_type()
+            .is_some_and(|ty| types::is_result(ty) && types::name(ty) != self.own_type_name())
     }
 }
 
@@ -64,5 +94,32 @@ impl<'ast> Nodes<'ast> {
         let mut functions = self.functions();
         functions.retain(|function| !matches!(function.owner, Owner::TraitImpl));
         functions
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::syntax::SyntaxTree;
+
+    fn check(text: &str, test: impl Fn(&Function<'_>) -> bool) -> Vec<bool> {
+        let tree = SyntaxTree::parse(text).expect("the text is Rust");
+        let functions = Nodes::collect_from(&tree.file, &tree.macro_arguments).functions();
+        functions.iter().map(test).collect()
+    }
+
+    #[test]
+    fn sees_the_own_type_inside_wrappers() {
+        let text = r"impl S {
+            fn a() -> Self {}
+            fn b() -> Result<S, E> {}
+            fn c() -> Option<Arc<Self>> {}
+            fn d() -> other::S {}
+            fn e() {}
+        }";
+        assert_eq!(
+            check(text, |function| function.returns_self()),
+            [true, true, true, false, false]
+        );
     }
 }
