@@ -16,7 +16,7 @@ mod tests {
     use std::path::Path;
 
     #[test]
-    fn checks_every_workspace_and_builds_the_root() {
+    fn checks_every_workspace_and_tests_the_root() {
         let files = r#"
             # file: Cargo.toml
             [workspace]
@@ -39,7 +39,7 @@ mod tests {
             checks.map(|check| check.dir.as_path()).collect()
         };
         assert_eq!(dirs("整形"), ["", "b", "c/fuzz"].map(Path::new));
-        assert_eq!(dirs("ビルド"), [""].map(Path::new));
+        assert_eq!(dirs("テスト"), [""].map(Path::new));
     }
 
     #[test]

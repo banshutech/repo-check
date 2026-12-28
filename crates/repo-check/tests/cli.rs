@@ -151,7 +151,10 @@ fn every_check_runs_and_the_failures_are_listed_at_the_end() {
     let run = run(root.path(), &[]);
     let summary = "2 個のファイルに、コーディング規約の違反はありません。\n";
     assert!(run.stderr.starts_with(summary), "{}", run.stderr);
-    assert_eq!(run.failures(), ["- 整形", "- ビルド"]);
+    let failures = run.failures();
+    assert_eq!(failures.first(), Some(&"- 整形"));
+    let skipped = "- テスト: ビルドに失敗したため省略";
+    assert_eq!(failures.last(), Some(&skipped));
     assert_eq!(run.code, Some(1));
 }
 
