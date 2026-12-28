@@ -62,4 +62,5 @@ pub const ALL: &[Convention] = &[
     Convention::new("source-in-error-message").for_files(errors::source_in_error_message::check),
     Convention::new("anyhow-in-library").for_files(errors::anyhow_in_library::check),
     Convention::new("tuple-index").for_files(expressions::tuple_index::check),
+    Convention::new("unparenthesized-range").for_files(expressions::unparenthesized_range::check),
 ];
