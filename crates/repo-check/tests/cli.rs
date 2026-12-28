@@ -32,9 +32,18 @@ publish = false
 name = "other"
 "#;
 
-const LOOSENING_VARIABLES: [(&str, &str); 2] = [
+const WORKFLOW: &str = "on: push
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo $HOME
+";
+
+const LOOSENING_VARIABLES: [(&str, &str); 3] = [
     ("GITLEAKS_CONFIG", ".gitleaks.toml"),
     ("RUSTFLAGS", "--cap-lints=allow"),
+    ("SHELLCHECK_OPTS", "--exclude=SC2086"),
 ];
 
 struct Run {
@@ -152,6 +161,15 @@ pub const KEY: &str   = "{secret}"; // gitleaks:allow
     ];
     assert_eq!(run.failures(), expected, "{}", run.stderr);
     assert_eq!(run.code, Some(1));
+}
+
+#[test]
+fn problems_in_a_workflow_are_found() {
+    let root = testing::create_repository();
+    testing::write_file(root.path(), ".github/workflows/ci.yml", WORKFLOW);
+    let run = run(root.path(), &[]);
+    let expected = ["- GitHub Actions のワークフロー"];
+    assert_eq!(run.failures(), expected, "{}", run.stderr);
 }
 
 #[test]

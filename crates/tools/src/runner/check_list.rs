@@ -1,10 +1,11 @@
 use crate::definition::check::Check;
-use crate::{gitleaks, rust};
+use crate::{github_actions, gitleaks, rust};
 use repository::Repository;
 
 pub fn list_checks(repository: &Repository) -> Vec<Check> {
     let mut checks = rust::checks::list_format_checks(repository);
     checks.push(gitleaks::check());
+    checks.extend(github_actions::check(repository));
     checks.extend(rust::checks::list_checks(repository));
     checks
 }
@@ -54,6 +55,8 @@ mod tests {
             programs
         };
         assert_eq!(programs("README.md"), [""; 0]);
+        assert_eq!(programs(".github/workflows/README.md"), [""; 0]);
+        assert_eq!(programs(".github/workflows/ci.yml"), ["actionlint"]);
         assert_eq!(programs("src/lib.rs"), ["cargo"]);
         assert_eq!(programs("a/Cargo.toml"), ["cargo"]);
     }

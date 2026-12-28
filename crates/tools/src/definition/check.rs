@@ -49,6 +49,11 @@ impl Check {
         }
     }
 
+    pub fn with_argument(mut self, argument: String) -> Self {
+        self.arguments.push(argument);
+        self
+    }
+
     pub fn with_lint_arguments(mut self, arguments: &str) -> Self {
         self.lint_arguments.extend(split_arguments(arguments));
         self
@@ -76,11 +81,19 @@ impl Check {
 
     pub fn shown_command(&self) -> String {
         let mut words = vec![self.program.clone()];
-        words.extend(self.arguments.iter().cloned());
+        words.extend(self.arguments.iter().map(|argument| quote(argument)));
         if !self.lint_arguments.is_empty() {
             words.push("（lint の指定は省略）".to_owned());
         }
         words.join(" ")
+    }
+}
+
+fn quote(argument: &str) -> String {
+    if argument.contains(' ') {
+        format!("\"{argument}\"")
+    } else {
+        argument.to_owned()
     }
 }
 
@@ -100,6 +113,9 @@ mod tests {
         assert_eq!(check.lint_arguments, ["--", "--deny", "warnings"]);
         let expected = "cargo clippy --locked （lint の指定は省略）";
         assert_eq!(check.shown_command(), expected);
+        let check = Check::new("test", &DirInRepository::root(), "actionlint -ignore");
+        let check = check.with_argument("a b".to_owned());
+        assert_eq!(check.shown_command(), "actionlint -ignore \"a b\"");
     }
 
     #[test]
