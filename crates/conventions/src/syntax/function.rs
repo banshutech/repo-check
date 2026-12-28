@@ -1,6 +1,7 @@
 use super::{Nodes, types};
 use syn::{
-    Block, FnArg, Ident, ImplItem, ItemImpl, PatType, Signature, TraitItem, Type, Visibility,
+    Block, FnArg, Ident, ImplItem, ItemImpl, PatType, Signature, TraitItem, Type, TypeParamBound,
+    Visibility,
 };
 
 pub struct Function<'ast> {
@@ -78,6 +79,16 @@ impl<'ast> Function<'ast> {
             FnArg::Receiver(_) => None,
         });
         typed.collect()
+    }
+
+    pub fn bounds_of(&self, ty: &'ast Type) -> Vec<&'ast TypeParamBound> {
+        if let Type::ImplTrait(ty) = ty {
+            return ty.bounds.iter().collect();
+        }
+        let name = types::name(ty);
+        name.map_or_else(Vec::new, |name| {
+            types::bounds_of(&self.signature.generics, name)
+        })
     }
 }
 

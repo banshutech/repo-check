@@ -1,5 +1,8 @@
 use proc_macro2::Ident;
-use syn::{GenericArgument, PathArguments, ReturnType, Type, TypePath};
+use syn::{
+    GenericArgument, Generics, PathArguments, ReturnType, Type, TypeParamBound, TypePath,
+    WherePredicate,
+};
 
 pub const PRIMITIVES: &[&str] = &[
     "bool", "char", "f32", "f64", "i8", "i16", "i32", "i64", "i128", "isize", "u8", "u16", "u32",
@@ -74,6 +77,25 @@ pub fn constructed_type(ty: &Type) -> &Type {
 pub fn is_result(ty: &Type) -> bool {
     let is_alias = name(ty).is_some_and(|name| name.to_string().ends_with("Result"));
     is(ty, "Result") || (is_alias && !type_arguments(ty).is_empty())
+}
+
+pub fn bounds_of<'ast>(generics: &'ast Generics, wanted: &Ident) -> Vec<&'ast TypeParamBound> {
+    let mut found = Vec::new();
+    for parameter in generics.type_params() {
+        if parameter.ident == *wanted {
+            found.extend(&parameter.bounds);
+        }
+    }
+    if let Some(clause) = &generics.where_clause {
+        for predicate in &clause.predicates {
+            if let WherePredicate::Type(predicate) = predicate
+                && name(&predicate.bounded_ty) == Some(wanted)
+            {
+                found.extend(&predicate.bounds);
+            }
+        }
+    }
+    found
 }
 
 #[cfg(test)]
