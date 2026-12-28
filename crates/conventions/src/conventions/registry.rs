@@ -30,6 +30,7 @@ pub const ALL: &[Convention] = &[
     Convention::new("path-attribute").for_files(modules::path_attribute::check),
     Convention::new("inner-attribute").for_files(modules::inner_attribute::check),
     Convention::new("misnamed-constructor").for_files(naming::misnamed_constructor::check),
+    Convention::new("misnamed-accessor").for_files(naming::misnamed_accessor::check),
     Convention::new("misnamed-extension-trait").for_files(naming::misnamed_extension_trait::check),
     Convention::new("one-letter-lifetime").for_files(naming::one_letter_lifetime::check),
     Convention::new("one-letter-word").for_files(naming::one_letter_word::check),

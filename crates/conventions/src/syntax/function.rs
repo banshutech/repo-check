@@ -1,7 +1,8 @@
-use super::{Nodes, types};
+use super::{Nodes, tokens, types};
+use quote::ToTokens;
 use syn::{
-    Block, FnArg, Ident, ImplItem, ItemImpl, PatType, Signature, TraitItem, Type, TypeParamBound,
-    Visibility,
+    Block, Expr, FnArg, Ident, ImplItem, ItemImpl, Pat, PatType, ReceiverKind, Signature, Stmt,
+    TraitItem, Type, TypeParamBound, Visibility,
 };
 
 pub struct Function<'ast> {
@@ -16,6 +17,16 @@ pub enum Owner<'ast> {
     Type(&'ast ItemImpl),
     Trait,
     TraitImpl,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Borrow {
+    Shared,
+    Mutable,
+}
+
+pub struct Parameter {
+    pub name: String,
 }
 
 impl<'ast> Function<'ast> {
@@ -67,9 +78,33 @@ impl<'ast> Function<'ast> {
         }
     }
 
+    pub fn is_async(&self) -> bool {
+        let returned = tokens::idents(self.signature.output.to_token_stream());
+        let mut names = returned.iter().map(ToString::to_string);
+        self.signature.asyncness.is_some() || names.any(|name| name.ends_with("Future"))
+    }
+
     pub fn is_fallible(&self) -> bool {
         self.return_type()
             .is_some_and(|ty| types::is_result(ty) && types::name(ty) != self.own_type_name())
+    }
+
+    pub fn self_borrow(&self) -> Option<Borrow> {
+        let kind = &self.signature.receiver()?.kind;
+        let mutability = if let ReceiverKind::Reference(_, _, mutability) = kind {
+            mutability
+        } else if let ReceiverKind::Typed(_, ty) = kind
+            && let Type::Reference(reference) = &**ty
+            && types::is(&reference.elem, "Self")
+        {
+            &reference.mutability
+        } else {
+            return None;
+        };
+        Some(match mutability {
+            Some(_) => Borrow::Mutable,
+            None => Borrow::Shared,
+        })
     }
 
     pub fn typed_parameters(&self) -> Vec<&'ast PatType> {
@@ -81,6 +116,18 @@ impl<'ast> Function<'ast> {
         typed.collect()
     }
 
+    pub fn named_parameters(&self) -> Vec<Parameter> {
+        let mut found = Vec::new();
+        for typed in self.typed_parameters() {
+            if let Pat::Ident(name) = &*typed.pat {
+                found.push(Parameter {
+                    name: name.ident.to_string(),
+                });
+            }
+        }
+        found
+    }
+
     pub fn bounds_of(&self, ty: &'ast Type) -> Vec<&'ast TypeParamBound> {
         if let Type::ImplTrait(ty) = ty {
             return ty.bounds.iter().collect();
@@ -89,6 +136,13 @@ impl<'ast> Function<'ast> {
         name.map_or_else(Vec::new, |name| {
             types::bounds_of(&self.signature.generics, name)
         })
+    }
+
+    pub fn only_expression(&self) -> Option<&'ast Expr> {
+        match self.body?.stmts.as_slice() {
+            [Stmt::Expr(expression, _)] => Some(expression),
+            _ => None,
+        }
     }
 }
 
@@ -167,6 +221,17 @@ mod tests {
         assert_eq!(
             check(text, |function| function.returns_self()),
             [true, true, true, false, false]
+        );
+    }
+
+    #[test]
+    fn a_receiver_may_be_written_with_its_type() {
+        let text = "impl S { fn a(&self) {} fn b(self: &mut Self) {} fn c(self) {} }";
+        let is_mutable = |function: &Function<'_>| function.self_borrow() == Some(Borrow::Mutable);
+        assert_eq!(check(text, is_mutable), [false, true, false]);
+        assert_eq!(
+            check(text, |function| function.self_borrow().is_none()),
+            [false, false, true]
         );
     }
 }

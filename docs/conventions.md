@@ -33,7 +33,8 @@
 <tr><td><a href="#prelude-module"><code>prelude-module</code></a></td><td><code>*</code> でまとめて <code>use</code> してもらうための <code>prelude</code> モジュールを作らない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#glob-imports">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#path-attribute"><code>path-attribute</code></a></td><td><code>#[path]</code> でファイルの場所を変えない。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/advice.html#modules">Rust Style Guide</a></td></tr>
 <tr><td><a href="#inner-attribute"><code>inner-attribute</code></a></td><td><code>#![...]</code> は、ファイルの先頭にだけ書く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#attributes">Rust Style Guide</a></td></tr>
-<tr><th rowspan="6">命名</th><td><a href="#misnamed-constructor"><code>misnamed-constructor</code></a></td><td>コンストラクタの名前は、<code>with_〜</code> ではなく <code>new_with_〜</code> とし、<code>Result</code> を返す <code>new</code> と <code>new_〜</code> には <code>try_</code> を付ける。<code>open</code> のような動詞の名前は使える。</td><td><a href="https://google.github.io/styleguide/rustguide.html#naming-initialization-functions">Google Rust Style Guide</a></td></tr>
+<tr><th rowspan="7">命名</th><td><a href="#misnamed-constructor"><code>misnamed-constructor</code></a></td><td>コンストラクタの名前は、<code>with_〜</code> ではなく <code>new_with_〜</code> とし、<code>Result</code> を返す <code>new</code> と <code>new_〜</code> には <code>try_</code> を付ける。<code>open</code> のような動詞の名前は使える。</td><td><a href="https://google.github.io/styleguide/rustguide.html#naming-initialization-functions">Google Rust Style Guide</a></td></tr>
+<tr><td><a href="#misnamed-accessor"><code>misnamed-accessor</code></a></td><td>フィールドを読み書きするメソッドは、<code>name</code>、<code>name_mut</code>、<code>set_name</code>、<code>take_name</code>、<code>replace_name</code>、<code>with_name</code> のように名付ける。<code>&amp;mut</code> を返す <code>as_〜</code> は <code>as_mut_〜</code> とする。引数がなく、<code>&amp;self</code> から値を返すか <code>&amp;mut self</code> から <code>&amp;mut</code> を返すメソッドの名前は、<code>get_</code> で始めない。ただし、<code>async</code> のものと <code>Result</code> を返すものは <code>get_</code> で始めてもよい。<code>get_mut</code> のような標準ライブラリにある名前は除く。</td><td><a href="https://google.github.io/styleguide/rustguide.html#getters-and-setters">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#misnamed-extension-trait"><code>misnamed-extension-trait</code></a></td><td>ほかのクレートの型にメソッドを足すためのトレイトは、名前の末尾を <code>Ext</code> にする。<code>pub</code> や <code>pub(crate)</code> を付けたトレイトは除く。</td><td><a href="https://google.github.io/styleguide/rustguide.html#naming-extension-traits">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#one-letter-lifetime"><code>one-letter-lifetime</code></a></td><td>型、トレイト、型エイリアスの定義では、ライフタイムに1文字ではなく意味のわかる名前を付ける。関数と <code>for&lt;...&gt;</code> では、1文字のライフタイムを2つまで使える。</td><td><a href="https://google.github.io/styleguide/rustguide.html#lifetimes">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#one-letter-word"><code>one-letter-word</code></a></td><td>名前に英字1文字の単語を入れない。最後の単語は1文字でもよく、末尾の <code>_mut</code> は単語に数えない。冠詞の <code>a</code> は使える。</td><td><a href="https://rust-lang.github.io/api-guidelines/naming.html#c-case">Rust API Guidelines</a></td></tr>
@@ -578,6 +579,62 @@ impl Port {
 
     pub fn new_with_number(number: u16) -> Self {
         Self(number)
+    }
+}
+```
+
+### misnamed-accessor
+
+フィールドを読み書きするメソッドは、`name`、`name_mut`、`set_name`、`take_name`、`replace_name`、`with_name` のように名付ける。`&mut` を返す `as_〜` は `as_mut_〜` とする。引数がなく、`&self` から値を返すか `&mut self` から `&mut` を返すメソッドの名前は、`get_` で始めない。ただし、`async` のものと `Result` を返すものは `get_` で始めてもよい。`get_mut` のような標準ライブラリにある名前は除く。
+
+悪い例:
+
+```rust
+impl Player {
+    pub fn get_name(&self) -> &str {
+        &self.name
+    }
+
+    pub fn score(&mut self) -> &mut u32 {
+        &mut self.score
+    }
+
+    pub fn clear_item(&mut self) -> Option<Item> {
+        self.item.take()
+    }
+
+    pub fn change_name(&mut self, name: String) {
+        self.name = name;
+    }
+
+    pub fn as_scores(&mut self) -> &mut [u32] {
+        &mut self.scores
+    }
+}
+```
+
+良い例:
+
+```rust
+impl Player {
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    pub fn score_mut(&mut self) -> &mut u32 {
+        &mut self.score
+    }
+
+    pub fn take_item(&mut self) -> Option<Item> {
+        self.item.take()
+    }
+
+    pub fn set_name(&mut self, name: String) {
+        self.name = name;
+    }
+
+    pub fn as_mut_scores(&mut self) -> &mut [u32] {
+        &mut self.scores
     }
 }
 ```
