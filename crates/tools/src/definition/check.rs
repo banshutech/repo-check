@@ -7,6 +7,7 @@ pub struct Check {
     pub dir: DirInRepository,
     pub program: String,
     pub arguments: Vec<String>,
+    pub lint_arguments: Vec<String>,
     pub build_role: BuildRole,
     pub variables: Vec<EnvironmentVariable>,
 }
@@ -32,9 +33,15 @@ impl Check {
             dir: dir.clone(),
             program: program.to_owned(),
             arguments: split_arguments(arguments),
+            lint_arguments: Vec::new(),
             build_role: BuildRole::Independent,
             variables: Vec::new(),
         }
+    }
+
+    pub fn with_lint_arguments(mut self, arguments: &str) -> Self {
+        self.lint_arguments.extend(split_arguments(arguments));
+        self
     }
 
     pub fn with_variable(mut self, name: &'static str, value: String) -> Self {
@@ -58,7 +65,12 @@ impl Check {
     }
 
     pub fn shown_command(&self) -> String {
-        format!("{} {}", self.program, self.arguments.join(" "))
+        let mut words = vec![self.program.clone()];
+        words.extend(self.arguments.iter().cloned());
+        if !self.lint_arguments.is_empty() {
+            words.push("（lint の指定は省略）".to_owned());
+        }
+        words.join(" ")
     }
 }
 
@@ -71,6 +83,15 @@ fn split_arguments(arguments: &str) -> Vec<String> {
 mod tests {
     use super::*;
     use std::path::Path;
+
+    #[test]
+    fn the_shown_command_says_that_lints_are_left_out() {
+        let check = Check::new("test", &DirInRepository::root(), "cargo clippy --locked");
+        let check = check.with_lint_arguments("-- --deny  warnings");
+        assert_eq!(check.lint_arguments, ["--", "--deny", "warnings"]);
+        let expected = "cargo clippy --locked （lint の指定は省略）";
+        assert_eq!(check.shown_command(), expected);
+    }
 
     #[test]
     fn a_title_names_a_directory_below_the_root() {

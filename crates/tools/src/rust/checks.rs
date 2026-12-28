@@ -1,4 +1,4 @@
-use super::{cargo, cargo_deny, cargo_machete, rustfmt};
+use super::{cargo, cargo_deny, cargo_machete, clippy, rustfmt};
 use crate::definition::check::Check;
 use crate::definition::dir_in_repository::DirInRepository;
 use crate::definition::generated_file::GeneratedFile;
@@ -23,6 +23,10 @@ pub fn list_checks(repository: &Repository) -> Vec<Check> {
         checks.extend(cargo_deny::check::list_checks(&dir));
     }
     checks.push(cargo::build_root_workspace());
+    for workspace in &workspaces {
+        let dir = DirInRepository::of_workspace(workspace);
+        checks.push(clippy::checks::check(&dir));
+    }
     checks.push(cargo::document_root_workspace());
     checks.push(cargo::test_root_workspace());
     checks
@@ -31,6 +35,7 @@ pub fn list_checks(repository: &Repository) -> Vec<Check> {
 pub fn list_generated_files(repository: &Repository) -> Vec<GeneratedFile> {
     vec![
         rustfmt::no_settings(),
+        clippy::checks::settings(),
         cargo_deny::check::settings(repository),
     ]
 }

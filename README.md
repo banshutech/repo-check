@@ -28,19 +28,20 @@ repo-check
 
 ## 検査内容
 
-| 検査対象 | 検査内容                                                                 | ツール          |
-| -------- | ------------------------------------------------------------------------ | --------------- |
-| 共通     | 秘密情報                                                                 | `gitleaks`      |
-| Rust     | [コーディング規約](docs/conventions.md)                                  | `repo-check`    |
-| Rust     | [整形](crates/tools/src/rust/rustfmt.rs)                                 | `cargo fmt`     |
-| Rust     | ビルド                                                                   | `cargo build`   |
-| Rust     | ドキュメント                                                             | `cargo doc`     |
-| Rust     | テスト                                                                   | `cargo test`    |
-| Rust     | 脆弱性、[ライセンス、取得元](crates/tools/src/rust/cargo_deny/deny.toml) | `cargo deny`    |
-| Rust     | 未使用の依存                                                             | `cargo machete` |
-| Rust     | 未使用の `workspace.dependencies`                                        | `cargo deny`    |
+| 検査対象 | 検査内容                                                                                                | ツール          |
+| -------- | ------------------------------------------------------------------------------------------------------- | --------------- |
+| 共通     | 秘密情報                                                                                                | `gitleaks`      |
+| Rust     | [コーディング規約](docs/conventions.md)                                                                 | `repo-check`    |
+| Rust     | [整形](crates/tools/src/rust/rustfmt.rs)                                                                | `cargo fmt`     |
+| Rust     | [lint](crates/tools/src/rust/clippy/lints.rs)、[使用禁止関数](crates/tools/src/rust/clippy/clippy.toml) | `cargo clippy`  |
+| Rust     | ビルド                                                                                                  | `cargo build`   |
+| Rust     | ドキュメント                                                                                            | `cargo doc`     |
+| Rust     | テスト                                                                                                  | `cargo test`    |
+| Rust     | 脆弱性、[ライセンス、取得元](crates/tools/src/rust/cargo_deny/deny.toml)                                | `cargo deny`    |
+| Rust     | 未使用の依存                                                                                            | `cargo machete` |
+| Rust     | 未使用の `workspace.dependencies`                                                                       | `cargo deny`    |
 
-- ツールの設定（`rustfmt.toml` など）は使わず、どのリポジトリも同じ設定で検査します。`RUSTFLAGS` のように、検査の結果を変える[環境変数](crates/tools/src/runner/process.rs)も無視します。
+- ツールの設定（`rustfmt.toml`、`clippy.toml` など）は使わず、どのリポジトリも同じ設定で検査します。`RUSTFLAGS` のように、検査の結果を変える[環境変数](crates/tools/src/runner/process.rs)も無視します。
 - 秘密情報は、現在のファイルだけを検査します。過去のコミットは検査しません。zip などの圧縮ファイルは、中も1段だけ検査します。
 - Rust のコードがあるときは、ルートに `Cargo.toml` が必要です。ビルド、ドキュメント、テストは、ルートのワークスペースだけを検査します。`exclude` に書いたワークスペースは、マイコン用など、PC で実行できないことがあるためです。
 - 脆弱性の検査では、保守が終わった直接の依存と、取り下げられたバージョンも失敗にします。
