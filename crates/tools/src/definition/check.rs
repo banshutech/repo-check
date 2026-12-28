@@ -1,5 +1,7 @@
 use super::dir_in_repository::DirInRepository;
 use super::environment_variable::EnvironmentVariable;
+use std::path::Path;
+use std::process::Output;
 
 #[derive(Debug, Clone)]
 pub struct Check {
@@ -9,6 +11,7 @@ pub struct Check {
     pub arguments: Vec<String>,
     pub lint_arguments: Vec<String>,
     pub build_role: BuildRole,
+    pub success_condition: SuccessCondition,
     pub variables: Vec<EnvironmentVariable>,
 }
 
@@ -17,6 +20,12 @@ pub enum BuildRole {
     IsBuild,
     NeedsBuild,
     Independent,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub enum SuccessCondition {
+    ExitCode,
+    Judge(fn(&Output, &Path) -> Outcome),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -35,6 +44,7 @@ impl Check {
             arguments: split_arguments(arguments),
             lint_arguments: Vec::new(),
             build_role: BuildRole::Independent,
+            success_condition: SuccessCondition::ExitCode,
             variables: Vec::new(),
         }
     }
@@ -82,7 +92,6 @@ fn split_arguments(arguments: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::Path;
 
     #[test]
     fn the_shown_command_says_that_lints_are_left_out() {

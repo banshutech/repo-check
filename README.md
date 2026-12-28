@@ -34,6 +34,7 @@ repo-check
 | Rust     | [コーディング規約](docs/conventions.md)                                                                                    | `repo-check`    |
 | Rust     | [整形](crates/tools/src/rust/rustfmt.rs)                                                                                   | `cargo fmt`     |
 | Rust     | [lint、本番コードの lint](crates/tools/src/rust/clippy/lints.rs)、[使用禁止関数](crates/tools/src/rust/clippy/clippy.toml) | `cargo clippy`  |
+| Rust     | [整数の型変換](crates/tools/src/rust/clippy/casts.rs)                                                                      | `cargo clippy`  |
 | Rust     | ビルド                                                                                                                     | `cargo build`   |
 | Rust     | ドキュメント                                                                                                               | `cargo doc`     |
 | Rust     | テスト                                                                                                                     | `cargo test`    |
@@ -44,6 +45,7 @@ repo-check
 - ツールの設定（`rustfmt.toml`、`clippy.toml` など）は使わず、どのリポジトリも同じ設定で検査します。`RUSTFLAGS` のように、検査の結果を変える[環境変数](crates/tools/src/runner/process.rs)も無視します。
 - 秘密情報は、現在のファイルだけを検査します。過去のコミットは検査しません。zip などの圧縮ファイルは、中も1段だけ検査します。
 - Rust のコードがあるときは、ルートに `Cargo.toml` が必要です。ビルド、ドキュメント、テストは、ルートのワークスペースだけを検査します。`exclude` に書いたワークスペースは、マイコン用など、PC で実行できないことがあるためです。
+- 整数の型変換は、定数と `const fn` の中を検査しません。そこでは `try_from` を呼び出せないためです。
 - 脆弱性の検査では、保守が終わった直接の依存と、取り下げられたバージョンも失敗にします。
 - 依存のライセンスは、自分のコードの公開を求めず、GPL-3.0 と両立するものだけを使えます。
 - パッケージ名とライブラリ名が違う依存は、`Cargo.toml` の `[package.metadata.cargo-machete]` に `renamed = { rustls-webpki = "webpki" }` のように書くと、未使用と間違われません。

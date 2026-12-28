@@ -1,5 +1,5 @@
 use crate::Error;
-use crate::definition::check::{Check, Outcome};
+use crate::definition::check::{Check, Outcome, SuccessCondition};
 use std::env;
 use std::path::Path;
 use std::process::Command;
@@ -9,17 +9,26 @@ const CONFUSES_CARGO_MACHETE: &str = "CARGO_PKG_NAME";
 const IGNORED_VARIABLES: &[&str] = &["GITLEAKS_CONFIG", "GITLEAKS_CONFIG_TOML"];
 
 pub fn run(check: &Check, root: &Path) -> Result<Outcome, Error> {
-    let mut command = build_command(check, root);
-    command.args(&check.arguments).args(&check.lint_arguments);
-    let status = command.status().map_err(|source| Error::Start {
+    let start_error = |source| Error::Start {
         program: check.program.clone(),
         source,
-    })?;
-    Ok(if status.success() {
-        Outcome::Succeeded
-    } else {
-        Outcome::Failed
-    })
+    };
+    let mut command = build_command(check, root);
+    command.args(&check.arguments).args(&check.lint_arguments);
+    match check.success_condition {
+        SuccessCondition::ExitCode => {
+            let status = command.status().map_err(start_error)?;
+            Ok(if status.success() {
+                Outcome::Succeeded
+            } else {
+                Outcome::Failed
+            })
+        }
+        SuccessCondition::Judge(judge) => {
+            let output = command.output().map_err(start_error)?;
+            Ok(judge(&output, &root.join(check.dir.as_path())))
+        }
+    }
 }
 
 fn build_command(check: &Check, root: &Path) -> Command {

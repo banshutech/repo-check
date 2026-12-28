@@ -1,4 +1,4 @@
-use super::lints;
+use super::{casts, lints};
 use crate::definition::check::Check;
 use crate::definition::dir_in_repository::DirInRepository;
 use crate::definition::generated_file::GeneratedFile;
@@ -9,6 +9,7 @@ pub fn list_checks(workspace: &Workspace<'_>) -> Vec<Check> {
     let dir = DirInRepository::of_workspace(workspace);
     let mut checks = vec![all_code_check(&dir)];
     checks.extend(production_check(workspace, &dir));
+    checks.push(casts::check(&dir));
     let settings_dir = dir.path_to(scratch_dir::PATH);
     let complete = |check: Check| {
         let check = check.with_variable("CLIPPY_CONF_DIR", settings_dir.clone());
@@ -135,7 +136,7 @@ mod tests {
         let repository = sample_repository::parse(files);
         let commands = list_checks(&repository.workspaces()[0]).into_iter();
         let names: Vec<&str> = commands.map(|check| check.name).collect();
-        assert_eq!(names, ["lint"]);
+        assert_eq!(names, ["lint", "整数の型変換"]);
     }
 
     #[test]
