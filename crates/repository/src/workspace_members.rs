@@ -160,6 +160,50 @@ mod tests {
     }
 
     #[test]
+    fn a_package_outside_the_directory_joins_the_workspace_it_names() {
+        let repository = Repository::from_sample(
+            r#"
+            # file: ws/Cargo.toml
+            [workspace]
+            members = ["../out", "../elsewhere", "in"]
+            # file: ws/in/Cargo.toml
+            [package]
+            name = "in"
+            # file: out/Cargo.toml
+            [package]
+            name = "out"
+            workspace = "../ws"
+            # file: Cargo.toml
+            [workspace]
+            members = []
+            # file: elsewhere/Cargo.toml
+            [package]
+            name = "elsewhere"
+            workspace = "../ws"
+            # file: forgotten/Cargo.toml
+            [package]
+            name = "forgotten"
+            workspace = "../ws"
+            "#,
+        );
+        let expected = [
+            ("in", Some("ws/Cargo.toml")),
+            ("out", Some("ws/Cargo.toml")),
+            ("elsewhere", Some("ws/Cargo.toml")),
+            ("forgotten", None),
+        ];
+        for (name, root) in expected {
+            let mut manifests = repository.manifests.iter();
+            let manifest = manifests.find(|manifest| manifest.package_name() == Some(name));
+            let manifest = manifest.expect("the package is in the repository");
+            let found = repository
+                .joined_workspace(manifest)
+                .map(|root| root.file.path.as_path());
+            assert_eq!(found, root.map(Path::new), "{name}");
+        }
+    }
+
+    #[test]
     fn a_star_matches_one_directory() {
         let members = build_globs(&[PathBuf::from("crates/*")]);
         assert!(members.is_match("crates/a") && !members.is_match("crates/a/b"));

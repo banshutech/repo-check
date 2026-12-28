@@ -84,4 +84,5 @@ pub const ALL: &[Convention] = &[
     Convention::new("old-edition").for_repository(manifests::old_edition::check),
     Convention::new("missing-workspace-lints")
         .for_repository(manifests::missing_workspace_lints::check),
+    Convention::new("unlisted-package").for_repository(manifests::unlisted_package::check),
 ];
