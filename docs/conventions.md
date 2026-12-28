@@ -9,8 +9,9 @@
 
 <table>
 <tr><th>分類</th><th>規約</th><th>内容</th><th>根拠</th></tr>
-<tr><th rowspan="10">全般</th><td><a href="#syntax-error"><code>syntax-error</code></a></td><td>ファイルは UTF-8 で保存し、構文エラーのない状態にする。</td><td>独自</td></tr>
+<tr><th rowspan="11">全般</th><td><a href="#syntax-error"><code>syntax-error</code></a></td><td>ファイルは UTF-8 で保存し、構文エラーのない状態にする。</td><td>独自</td></tr>
 <tr><td><a href="#comment"><code>comment</code></a></td><td>コメントを書かず、名前とコードで伝える。書けるのは、<code>unsafe</code> を使う文の直前の <code>// SAFETY:</code>、<code>unsafe</code> な関数などに付ける <code># Safety</code> で始まる文書コメント、clap のヘルプだけ。<code>doc = include_str!("...")</code> でファイルを取り込むのはよい。</td><td>独自</td></tr>
+<tr><td><a href="#comment-lint"><code>comment-lint</code></a></td><td><code>missing_docs</code>、<code>clippy::pedantic</code>、<code>rustdoc::all</code> のような、コメントを要求する lint を、コードでも <code>Cargo.toml</code> でも有効にしない。</td><td>独自</td></tr>
 <tr><td><a href="#lint-suppression"><code>lint-suppression</code></a></td><td><code>#[allow]</code> などで検査を無効にしない。<code>quote!</code> で生成するコードも同じ。<code>#[automatically_derived]</code> は、<code>quote!</code> や <code>macro_rules!</code> の中でだけ使える。</td><td>独自</td></tr>
 <tr><td><a href="#disabled-code"><code>disabled-code</code></a></td><td><code>#[cfg(false)]</code> や <code>#[cfg(any())]</code> のように、環境を調べなくても偽と決まる条件でコードを残さない。</td><td>独自</td></tr>
 <tr><td><a href="#ignored-test"><code>ignored-test</code></a></td><td><code>#[ignore]</code> でテストを無効にしない。<code>cfg_attr</code> で条件を付けても同じ。</td><td>独自</td></tr>
@@ -139,6 +140,32 @@ pub struct Options {
 pub fn first(bytes: &[u8; 4]) -> u8 {
     // SAFETY: `bytes` には、必ず4バイトある。
     unsafe { *bytes.get_unchecked(0) }
+}
+```
+
+### comment-lint
+
+`missing_docs`、`clippy::pedantic`、`rustdoc::all` のような、コメントを要求する lint を、コードでも `Cargo.toml` でも有効にしない。
+
+悪い例:
+
+```rust
+#![warn(missing_docs)]
+
+use std::f64::consts::PI;
+
+pub fn area(radius: f64) -> f64 {
+    radius * radius * PI
+}
+```
+
+良い例:
+
+```rust
+use std::f64::consts::PI;
+
+pub fn area(radius: f64) -> f64 {
+    radius * radius * PI
 }
 ```
 
