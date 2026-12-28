@@ -8,6 +8,7 @@ pub mod attributes;
 pub mod cfg;
 mod declared_non_type_names;
 mod function;
+pub mod impls;
 pub mod imports;
 mod item_list;
 pub mod names;

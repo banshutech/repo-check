@@ -33,7 +33,8 @@
 <tr><td><a href="#prelude-module"><code>prelude-module</code></a></td><td><code>*</code> でまとめて <code>use</code> してもらうための <code>prelude</code> モジュールを作らない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#glob-imports">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#path-attribute"><code>path-attribute</code></a></td><td><code>#[path]</code> でファイルの場所を変えない。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/advice.html#modules">Rust Style Guide</a></td></tr>
 <tr><td><a href="#inner-attribute"><code>inner-attribute</code></a></td><td><code>#![...]</code> は、ファイルの先頭にだけ書く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#attributes">Rust Style Guide</a></td></tr>
-<tr><th rowspan="5">命名</th><td><a href="#misnamed-constructor"><code>misnamed-constructor</code></a></td><td>コンストラクタの名前は、<code>with_〜</code> ではなく <code>new_with_〜</code> とし、<code>Result</code> を返す <code>new</code> と <code>new_〜</code> には <code>try_</code> を付ける。<code>open</code> のような動詞の名前は使える。</td><td><a href="https://google.github.io/styleguide/rustguide.html#naming-initialization-functions">Google Rust Style Guide</a></td></tr>
+<tr><th rowspan="6">命名</th><td><a href="#misnamed-constructor"><code>misnamed-constructor</code></a></td><td>コンストラクタの名前は、<code>with_〜</code> ではなく <code>new_with_〜</code> とし、<code>Result</code> を返す <code>new</code> と <code>new_〜</code> には <code>try_</code> を付ける。<code>open</code> のような動詞の名前は使える。</td><td><a href="https://google.github.io/styleguide/rustguide.html#naming-initialization-functions">Google Rust Style Guide</a></td></tr>
+<tr><td><a href="#misnamed-extension-trait"><code>misnamed-extension-trait</code></a></td><td>ほかのクレートの型にメソッドを足すためのトレイトは、名前の末尾を <code>Ext</code> にする。<code>pub</code> や <code>pub(crate)</code> を付けたトレイトは除く。</td><td><a href="https://google.github.io/styleguide/rustguide.html#naming-extension-traits">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#one-letter-lifetime"><code>one-letter-lifetime</code></a></td><td>型、トレイト、型エイリアスの定義では、ライフタイムに1文字ではなく意味のわかる名前を付ける。関数と <code>for&lt;...&gt;</code> では、1文字のライフタイムを2つまで使える。</td><td><a href="https://google.github.io/styleguide/rustguide.html#lifetimes">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#one-letter-word"><code>one-letter-word</code></a></td><td>名前に英字1文字の単語を入れない。最後の単語は1文字でもよく、末尾の <code>_mut</code> は単語に数えない。冠詞の <code>a</code> は使える。</td><td><a href="https://rust-lang.github.io/api-guidelines/naming.html#c-case">Rust API Guidelines</a></td></tr>
 <tr><td><a href="#misnamed-iterator-type"><code>misnamed-iterator-type</code></a></td><td>公開するイテレータの型の名前は、それを返す公開メソッドの名前で終わらせる。<code>iter()</code> が返す型なら、<code>Iter</code> や <code>NodeIter</code> にする。<code>WalkBuilder</code> の <code>build()</code> のように、ビルダーが作るものは除く。</td><td><a href="https://rust-lang.github.io/api-guidelines/naming.html#c-iter-ty">Rust API Guidelines</a></td></tr>
@@ -575,6 +576,38 @@ impl Port {
 
     pub fn new_with_number(number: u16) -> Self {
         Self(number)
+    }
+}
+```
+
+### misnamed-extension-trait
+
+ほかのクレートの型にメソッドを足すためのトレイトは、名前の末尾を `Ext` にする。`pub` や `pub(crate)` を付けたトレイトは除く。
+
+悪い例:
+
+```rust
+trait Shout {
+    fn shout(&self) -> String;
+}
+
+impl Shout for str {
+    fn shout(&self) -> String {
+        self.to_uppercase()
+    }
+}
+```
+
+良い例:
+
+```rust
+trait ShoutExt {
+    fn shout(&self) -> String;
+}
+
+impl ShoutExt for str {
+    fn shout(&self) -> String {
+        self.to_uppercase()
     }
 }
 ```

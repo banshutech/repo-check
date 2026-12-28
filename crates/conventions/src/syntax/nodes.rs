@@ -5,7 +5,7 @@ use syn::{
     Attribute, Block, BoundLifetimes, ConstParam, Expr, ExprCall, ExprPath, Field, File, ItemConst,
     ItemEnum, ItemFn, ItemForeignMod, ItemImpl, ItemMacro, ItemMod, ItemStatic, ItemStruct,
     ItemTrait, ItemType, ItemUnion, ItemUse, Macro, PatIdent, Path, Token, TraitItemConst,
-    UseRename,
+    TypeParamBound, UseRename,
 };
 
 macro_rules! define_nodes {
@@ -50,6 +50,7 @@ define_nodes! {
     renames: visit_use_rename(UseRename);
     statics: visit_item_static(ItemStatic);
     structs: visit_item_struct(ItemStruct);
+    trait_bounds: visit_type_param_bound(TypeParamBound);
     trait_consts: visit_trait_item_const(TraitItemConst);
     traits: visit_item_trait(ItemTrait);
     unions: visit_item_union(ItemUnion);
