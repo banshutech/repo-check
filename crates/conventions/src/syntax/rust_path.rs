@@ -1,3 +1,4 @@
+use proc_macro2::Ident;
 use std::fmt::{self, Display, Formatter};
 use syn::Path;
 use syn::ext::IdentExt;
@@ -13,6 +14,20 @@ impl RustPath {
         Self {
             names: names.map(|name| name.to_string()).collect(),
         }
+    }
+
+    pub fn child(&self, name: &Ident) -> Self {
+        let mut names = self.names.clone();
+        names.push(name.unraw().to_string());
+        Self { names }
+    }
+
+    pub fn names(&self) -> &[String] {
+        &self.names
+    }
+
+    pub fn root(&self) -> &str {
+        self.names.first().map_or("", String::as_str)
     }
 
     pub fn is(&self, path: &str) -> bool {

@@ -6,6 +6,7 @@ pub use syntax_tree::SyntaxTree;
 pub mod attributes;
 pub mod cfg;
 pub mod imports;
+pub mod names;
 mod nodes;
 mod parsed_file;
 pub mod rust_path;
