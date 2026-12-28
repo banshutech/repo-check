@@ -26,6 +26,7 @@ allow = [
     "Zlib",
 ]
 unused-allowed-license = "allow"
+unused-license-exception = "allow"
 
 [licenses.private]
 ignore = true

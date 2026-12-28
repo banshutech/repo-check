@@ -28,6 +28,9 @@ pub fn list_checks(repository: &Repository) -> Vec<Check> {
     checks
 }
 
-pub fn list_generated_files() -> Vec<GeneratedFile> {
-    vec![rustfmt::no_settings(), cargo_deny::check::settings()]
+pub fn list_generated_files(repository: &Repository) -> Vec<GeneratedFile> {
+    vec![
+        rustfmt::no_settings(),
+        cargo_deny::check::settings(repository),
+    ]
 }
