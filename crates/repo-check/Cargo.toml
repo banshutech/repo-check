@@ -12,6 +12,7 @@ description = "リポジトリの規約をまとめて検査するためのCLI�
 anyhow.workspace = true
 conventions.workspace = true
 repository.workspace = true
+tools.workspace = true
 
 [dev-dependencies]
 testing.workspace = true

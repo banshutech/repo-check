@@ -6,6 +6,7 @@
 
 ```pwsh
 cargo install --locked --git https://github.com/banshutech/repo-check repo-check
+winget install Gitleaks.Gitleaks
 ```
 
 ## 使い方
@@ -26,7 +27,10 @@ repo-check
 
 | 検査対象 | 検査内容                                | ツール       |
 | -------- | --------------------------------------- | ------------ |
+| 共通     | 秘密情報                                | `gitleaks`   |
 | Rust     | [コーディング規約](docs/conventions.md) | `repo-check` |
+
+- 秘密情報は、現在のファイルだけを検査します。過去のコミットは検査しません。zip などの圧縮ファイルは、中も1段だけ検査します。
 
 ## ライセンス
 
