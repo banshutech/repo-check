@@ -96,6 +96,20 @@ mod tests {
     }
 
     #[test]
+    fn entries_are_sorted_by_their_place() {
+        let files = concat!(
+            "// file: src/main.rs\n#[ctor::ctor]\nfn a() {} \nfn main() {}\n",
+            "// file: a.rs\n#[ctor::ctor]\nfn a() {}\n",
+        );
+        let expected = [
+            "a.rs:1:1 code-before-main",
+            "src/main.rs:1:1 code-before-main",
+            "src/main.rs:2:1 trailing-space",
+        ];
+        assert_eq!(places_and_conventions(files), expected);
+    }
+
+    #[test]
     fn a_syntax_error_does_not_stop_the_other_checks() {
         let files = r"
             // file: src/a.rs
