@@ -3,6 +3,7 @@ pub use nodes::Nodes;
 pub use parsed_file::ParsedFile;
 pub use rust_path::RustPath;
 pub use syntax_tree::SyntaxTree;
+pub use type_definition::TypeDefinition;
 
 pub mod attributes;
 pub mod cfg;
