@@ -1,9 +1,9 @@
+use crate::conventions;
 use crate::report_entry::ReportEntry;
+use crate::syntax::{ParsedFile, SyntaxTree};
 use crate::violation::Violation;
 use proc_macro2::Span;
 use repository::{LineNumber, Repository, TextFile};
-
-pub const SYNTAX_ERROR: &str = "syntax-error";
 
 #[derive(Debug)]
 pub struct Report {
@@ -14,13 +14,16 @@ impl Report {
     #[must_use]
     pub fn new(repository: &Repository) -> Self {
         let mut syntax_errors = toml_and_encoding_errors(repository);
+        let mut entries = Vec::new();
         for file in repository.rust_files.values() {
-            if let Err(error) = syn::parse_file(&file.text) {
-                syntax_errors.push(syntax_error(file, &error));
+            match SyntaxTree::parse(&file.text) {
+                Ok(tree) => entries.extend(check_file(&ParsedFile::new(file, &tree))),
+                Err(error) => syntax_errors.push(syntax_error(file, &error)),
             }
         }
-        let mut entries = label(syntax_errors, SYNTAX_ERROR);
+        entries.extend(label(syntax_errors, conventions::SYNTAX_ERROR));
         entries.sort();
+        entries.dedup();
         Self { entries }
     }
 }
@@ -59,6 +62,16 @@ fn syntax_error_message(reason: &str) -> String {
     format!("構文エラーがあります（{reason}）。修正してください。")
 }
 
+fn check_file(file: &ParsedFile<'_>) -> Vec<ReportEntry> {
+    let mut entries = Vec::new();
+    for convention in conventions::ALL {
+        if let Some(check) = convention.file_check {
+            entries.extend(label(check(file), convention.id));
+        }
+    }
+    entries
+}
+
 fn label(violations: Vec<Violation>, convention_id: &'static str) -> Vec<ReportEntry> {
     let entries = violations.into_iter().map(|violation| ReportEntry {
         violation,
@@ -87,11 +100,18 @@ mod tests {
         let files = r"
             // file: src/a.rs
             fn ()
+            // file: src/b.rs
+            #[ctor::ctor]
+            fn a() {}
             // file: Cargo.toml
             [package]
             name =
         ";
-        let expected = ["Cargo.toml:2:1 syntax-error", "src/a.rs:1:4 syntax-error"];
+        let expected = [
+            "Cargo.toml:2:1 syntax-error",
+            "src/a.rs:1:4 syntax-error",
+            "src/b.rs:1:1 code-before-main",
+        ];
         assert_eq!(places_and_conventions(files), expected);
     }
 
@@ -101,5 +121,14 @@ mod tests {
         assert_eq!(places_and_conventions(files), ["src/a.rs:3:1 syntax-error"]);
         let files = "// file: src/a.rs\nfn (\n";
         assert_eq!(places_and_conventions(files), ["src/a.rs:1:4 syntax-error"]);
+    }
+
+    #[test]
+    fn a_shebang_is_not_a_syntax_error() {
+        let files = "// file: src/main.rs\n#!/usr/bin/env run\n#[ctor::ctor]\nfn main() {}\n";
+        assert_eq!(
+            places_and_conventions(files),
+            ["src/main.rs:2:1 code-before-main"]
+        );
     }
 }

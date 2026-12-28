@@ -1,10 +1,12 @@
 pub use report::Report;
 pub use report_entry::ReportEntry;
 
+mod conventions;
 #[cfg(test)]
 mod documentation;
 mod report;
 mod report_entry;
 #[cfg(test)]
 mod sample_report;
+mod syntax;
 mod violation;

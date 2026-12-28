@@ -21,6 +21,11 @@ impl LineNumber {
         let before = text.get(..offset).unwrap_or_default();
         Self::from_index(before.matches('\n').count())
     }
+
+    #[must_use]
+    pub fn get(self) -> usize {
+        self.0
+    }
 }
 
 impl Display for LineNumber {
@@ -37,7 +42,9 @@ mod tests {
     fn numbers_start_at_one() {
         assert_eq!(LineNumber::from_index(0), LineNumber::FIRST);
         assert_eq!(LineNumber::new(0), LineNumber::FIRST);
-        assert_eq!(LineNumber::new(3).to_string(), "3");
+        let third = LineNumber::new(3);
+        assert_eq!(third.get(), 3);
+        assert_eq!(third.to_string(), "3");
     }
 
     #[test]

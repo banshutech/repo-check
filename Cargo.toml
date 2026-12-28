@@ -6,12 +6,17 @@ resolver = "3"
 anyhow = "1"
 conventions = { path = "crates/conventions" }
 proc-macro2 = { version = "1", features = ["span-locations"] }
+quote = "1"
 repository = { path = "crates/repository" }
-syn = { version = "3", default-features = false, features = ["full", "parsing"] }
 tempfile = "3"
 testing = { path = "crates/testing" }
 thiserror = "2"
 toml = "1"
+
+[workspace.dependencies.syn]
+default-features = false
+features = ["clone-impls", "full", "parsing", "printing", "visit"]
+version = "3"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

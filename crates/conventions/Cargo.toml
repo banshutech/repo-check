@@ -10,6 +10,7 @@ description = "ソースコードがRustのコーディング規約に準拠し�
 
 [dependencies]
 proc-macro2.workspace = true
+quote.workspace = true
 repository.workspace = true
 syn.workspace = true
 

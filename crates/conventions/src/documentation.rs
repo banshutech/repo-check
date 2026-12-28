@@ -1,4 +1,4 @@
-use crate::report;
+use crate::conventions;
 use crate::sample_report;
 
 const DOCUMENT: &str = include_str!("../../../docs/conventions.md");
@@ -42,7 +42,10 @@ fn without_markup(text: &str) -> String {
 
 #[test]
 fn every_convention_has_a_section_and_a_row() {
-    let ids = [report::SYNTAX_ERROR];
+    let ids: Vec<&str> = conventions::ALL
+        .iter()
+        .map(|convention| convention.id)
+        .collect();
     let sections = sections();
     let documented: Vec<&str> = sections.iter().map(|section| section.id).collect();
     assert_eq!(documented, ids);
