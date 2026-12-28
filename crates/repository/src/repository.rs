@@ -7,6 +7,7 @@ pub struct Repository {
     pub paths: Vec<PathBuf>,
     pub rust_files: BTreeMap<PathBuf, TextFile>,
     pub manifests: Vec<Manifest>,
+    pub cargo_configs: Vec<TomlFile>,
     pub non_utf8_files: Vec<PathBuf>,
     pub toml_syntax_errors: Vec<TomlSyntaxError>,
 }
@@ -51,9 +52,12 @@ impl Repository {
         self.paths.push(file.path.clone());
         if file_names::is_rust(&file.path) {
             self.rust_files.insert(file.path.clone(), file);
-        } else if file_names::is_manifest(&file.path) {
+        } else if file_names::is_checked_toml(&file.path) {
             match TomlFile::parse(file) {
-                Ok(file) => self.manifests.push(Manifest { file }),
+                Ok(file) if file_names::is_manifest(&file.path) => {
+                    self.manifests.push(Manifest { file });
+                }
+                Ok(file) => self.cargo_configs.push(file),
                 Err(error) => self.toml_syntax_errors.push(error),
             }
         }
@@ -85,16 +89,28 @@ mod tests {
     fn reads_only_the_files_it_knows() {
         let root = testing::create_repository();
         let root = root.path();
-        for path in ["src/lib.rs", "Cargo.toml", "README.md"] {
+        for path in [
+            "src/lib.rs",
+            "Cargo.toml",
+            ".cargo/config.toml",
+            "README.md",
+        ] {
             testing::write_file(root, path, "");
         }
         let shift_jis = b"const A: &str = \"\x82\xa0\";\n";
         fs::write(root.join("old.rs"), shift_jis).expect("the root is writable");
         let repository = Repository::read(root).expect("the directory is a repository");
-        let expected = ["Cargo.toml", "README.md", "old.rs", "src/lib.rs"];
+        let expected = [
+            ".cargo/config.toml",
+            "Cargo.toml",
+            "README.md",
+            "old.rs",
+            "src/lib.rs",
+        ];
         assert_eq!(repository.paths, expected.map(PathBuf::from));
         assert_eq!(repository.rust_files.len(), 1);
         assert_eq!(repository.manifests.len(), 1);
+        assert_eq!(repository.cargo_configs.len(), 1);
         assert_eq!(repository.non_utf8_files, [PathBuf::from("old.rs")]);
     }
 

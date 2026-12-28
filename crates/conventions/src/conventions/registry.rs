@@ -12,6 +12,7 @@ pub const ALL: &[Convention] = &[
         .for_files(general::comment_lint::check_file)
         .for_repository(general::comment_lint::check_repository),
     Convention::new("lint-suppression").for_files(general::lint_suppression::check),
+    Convention::new("loosened-config").for_repository(general::loosened_config::check),
     Convention::new("code-outside-rs-file")
         .for_files(general::code_outside_rs_file::check_file)
         .for_repository(general::code_outside_rs_file::check_repository),

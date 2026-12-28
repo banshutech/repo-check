@@ -9,10 +9,11 @@
 
 <table>
 <tr><th>分類</th><th>規約</th><th>内容</th><th>根拠</th></tr>
-<tr><th rowspan="13">全般</th><td><a href="#syntax-error"><code>syntax-error</code></a></td><td>ファイルは UTF-8 で保存し、構文エラーのない状態にする。</td><td>独自</td></tr>
+<tr><th rowspan="14">全般</th><td><a href="#syntax-error"><code>syntax-error</code></a></td><td>ファイルは UTF-8 で保存し、構文エラーのない状態にする。</td><td>独自</td></tr>
 <tr><td><a href="#comment"><code>comment</code></a></td><td>コメントを書かず、名前とコードで伝える。書けるのは、<code>unsafe</code> を使う文の直前の <code>// SAFETY:</code>、<code>unsafe</code> な関数などに付ける <code># Safety</code> で始まる文書コメント、clap のヘルプだけ。<code>doc = include_str!("...")</code> でファイルを取り込むのはよい。</td><td>独自</td></tr>
 <tr><td><a href="#comment-lint"><code>comment-lint</code></a></td><td><code>missing_docs</code>、<code>clippy::pedantic</code>、<code>rustdoc::all</code> のような、コメントを要求する lint を、コードでも <code>Cargo.toml</code> でも有効にしない。</td><td>独自</td></tr>
 <tr><td><a href="#lint-suppression"><code>lint-suppression</code></a></td><td><code>#[allow]</code> などで検査を無効にしない。<code>quote!</code> で生成するコードも同じ。<code>#[automatically_derived]</code> は、<code>quote!</code> や <code>macro_rules!</code> の中でだけ使える。</td><td>独自</td></tr>
+<tr><td><a href="#loosened-config"><code>loosened-config</code></a></td><td><code>Cargo.toml</code> と <code>.cargo/config.toml</code> の設定で検査を緩めない。<code>deny.exceptions.toml</code> は置かない。</td><td>独自</td></tr>
 <tr><td><a href="#code-outside-rs-file"><code>code-outside-rs-file</code></a></td><td>Rust のコードは <code>.rs</code> ファイルに書く。<code>include!</code> と、<code>Cargo.toml</code> のターゲットには、<code>.rs</code> ファイルを指定する。ビルド時に作られるファイル（<code>OUT_DIR</code> の中か、<code>env!(...)</code> が指すもの）の <code>include!</code> は除く。</td><td>独自</td></tr>
 <tr><td><a href="#disabled-code"><code>disabled-code</code></a></td><td><code>#[cfg(false)]</code> や <code>#[cfg(any())]</code> のように、環境を調べなくても偽と決まる条件でコードを残さない。</td><td>独自</td></tr>
 <tr><td><a href="#ignored-test"><code>ignored-test</code></a></td><td><code>#[ignore]</code> でテストを無効にしない。<code>cfg_attr</code> で条件を付けても同じ。</td><td>独自</td></tr>
@@ -186,6 +187,44 @@ fn unused() {}
 
 ```rust
 pub fn used() {}
+```
+
+### loosened-config
+
+`Cargo.toml` と `.cargo/config.toml` の設定で検査を緩めない。`deny.exceptions.toml` は置かない。
+
+次の設定が対象になる。
+
+- `Cargo.toml` の `[lints]` と `[workspace.lints]` の `allow`
+- `Cargo.toml` の `[package.metadata.cargo-machete]` と `[workspace.metadata.cargo-machete]` の `ignored`
+- `.cargo/config.toml` の `[alias]` の `clippy`、`deny`、`fmt`、`machete`
+- `.cargo/config.toml` の `[env]` の、`CLIPPY_` で始まる名前
+- `.cargo/config.toml` の `[build]` と `[target.名前]` の `rustflags` の、`-A`、`--allow`、`--cap-lints`、`--force-warn`、`@ファイル`
+- `.cargo/config.toml` の `include`。読み込まれるファイルを検査できないため。
+- `deny.exceptions.toml` と `.deny.exceptions.toml`
+
+悪い例:
+
+```toml
+# file: Cargo.toml
+[package]
+name = "app"
+edition = "2024"
+
+[lints.clippy]
+unwrap_used = "allow"
+```
+
+良い例:
+
+```toml
+# file: Cargo.toml
+[package]
+name = "app"
+edition = "2024"
+
+[lints.clippy]
+unwrap_used = "deny"
 ```
 
 ### code-outside-rs-file
