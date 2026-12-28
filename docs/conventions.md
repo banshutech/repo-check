@@ -12,7 +12,8 @@
 <tr><td><a href="#invisible-character"><code>invisible-character</code></a></td><td>見えない文字を使わない。文字列には、<code>\u{200D}</code> のようなエスケープで書く。文字列の中のタブは <code>\t</code> と書く。全角空白、直前の文字の形を選ぶ異体字セレクタ（絵文字の U+FE0F など）、絵文字をつなぐ U+200D は除く。</td><td><a href="https://google.github.io/styleguide/rustguide.html#formatting-other">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#long-line"><code>long-line</code></a></td><td>1行は100文字以内にする。複数行の生文字列の中は数えない。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#indentation-and-line-width">Rust Style Guide</a></td></tr>
 <tr><td><a href="#trailing-space"><code>trailing-space</code></a></td><td>行末に空白を残さない。文字列の中も同じ。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/#trailing-whitespace">Rust Style Guide</a></td></tr>
-<tr><th rowspan="3">インポート</th><td><a href="#glob-import"><code>glob-import</code></a></td><td><code>use</code> で <code>*</code> を使わず、名前を列挙する。<code>mod tests { ... }</code> のようなインラインモジュールの <code>use super::*</code> だけは使える。</td><td><a href="https://google.github.io/styleguide/rustguide.html#glob-imports">Google Rust Style Guide</a></td></tr>
+<tr><th rowspan="4">インポート</th><td><a href="#glob-import"><code>glob-import</code></a></td><td><code>use</code> で <code>*</code> を使わず、名前を列挙する。<code>mod tests { ... }</code> のようなインラインモジュールの <code>use super::*</code> だけは使える。</td><td><a href="https://google.github.io/styleguide/rustguide.html#glob-imports">Google Rust Style Guide</a></td></tr>
+<tr><td><a href="#glob-re-export"><code>glob-re-export</code></a></td><td><code>*</code> で再エクスポートするのは、自分の子モジュールだけにする。</td><td><a href="https://google.github.io/styleguide/rustguide.html#glob-imports">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#nested-import"><code>nested-import</code></a></td><td><code>use</code> の <code>{}</code> の中にパスを書かない。<code>use</code> を <code>{}</code> で始めない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#use-statement">Google Rust Style Guide</a></td></tr>
 <tr><td><a href="#imported-variant"><code>imported-variant</code></a></td><td>enum のバリアントは <code>use</code> せず、<code>型::バリアント</code> と書く。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/expressions.html#enum-literals">Rust Style Guide</a></td></tr>
 </table>
@@ -243,6 +244,25 @@ use std::collections::*;
 
 ```rust
 use std::collections::HashMap;
+```
+
+### glob-re-export
+
+`*` で再エクスポートするのは、自分の子モジュールだけにする。
+
+悪い例:
+
+```rust
+pub use std::collections::*;
+```
+
+良い例:
+
+```rust
+pub use shapes::*;
+pub use std::collections::HashMap;
+
+mod shapes;
 ```
 
 ### nested-import

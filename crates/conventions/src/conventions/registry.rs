@@ -15,6 +15,7 @@ pub const ALL: &[Convention] = &[
     Convention::new("long-line").for_files(general::long_line::check),
     Convention::new("trailing-space").for_files(general::trailing_space::check),
     Convention::new("glob-import").for_files(imports::glob_import::check),
+    Convention::new("glob-re-export").for_files(imports::glob_re_export::check),
     Convention::new("nested-import").for_files(imports::nested_import::check),
     Convention::new("imported-variant").for_files(imports::imported_variant::check),
 ];
