@@ -5,6 +5,7 @@ mod conventions;
 #[cfg(test)]
 mod documentation;
 mod escape;
+mod method_traits;
 mod report;
 mod report_entry;
 #[cfg(test)]
