@@ -1,4 +1,4 @@
-use crate::{Error, TextFile, TomlSyntaxError, file_names, git, toml_file};
+use crate::{Error, Manifest, TextFile, TomlFile, TomlSyntaxError, file_names, git};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 pub struct Repository {
     pub paths: Vec<PathBuf>,
     pub rust_files: BTreeMap<PathBuf, TextFile>,
+    pub manifests: Vec<Manifest>,
     pub non_utf8_files: Vec<PathBuf>,
     pub toml_syntax_errors: Vec<TomlSyntaxError>,
 }
@@ -39,13 +40,22 @@ impl Repository {
         repository
     }
 
+    #[cfg(test)]
+    pub(crate) fn from_sample(text: &str) -> Self {
+        let samples = testing::parse_files(text).into_iter();
+        let files = samples.map(|sample| TextFile::new(sample.path, &sample.text));
+        Self::from_files(files.collect())
+    }
+
     fn add(&mut self, file: TextFile) {
         self.paths.push(file.path.clone());
         if file_names::is_rust(&file.path) {
             self.rust_files.insert(file.path.clone(), file);
         } else if file_names::is_manifest(&file.path) {
-            let error = toml_file::find_syntax_error(&file);
-            self.toml_syntax_errors.extend(error);
+            match TomlFile::parse(file) {
+                Ok(file) => self.manifests.push(Manifest { file }),
+                Err(error) => self.toml_syntax_errors.push(error),
+            }
         }
     }
 
@@ -53,6 +63,16 @@ impl Repository {
     pub fn count_checked_files(&self) -> usize {
         let paths = self.paths.iter();
         paths.filter(|path| file_names::is_checked(path)).count()
+    }
+
+    #[must_use]
+    pub fn package_of(&self, path: &Path) -> Option<&Manifest> {
+        self.manifests
+            .iter()
+            .filter(|manifest| {
+                manifest.package_table().is_some() && path.starts_with(&manifest.file.dir)
+            })
+            .max_by_key(|manifest| manifest.file.dir.components().count())
     }
 }
 
@@ -74,6 +94,33 @@ mod tests {
         let expected = ["Cargo.toml", "README.md", "old.rs", "src/lib.rs"];
         assert_eq!(repository.paths, expected.map(PathBuf::from));
         assert_eq!(repository.rust_files.len(), 1);
+        assert_eq!(repository.manifests.len(), 1);
         assert_eq!(repository.non_utf8_files, [PathBuf::from("old.rs")]);
+    }
+
+    #[test]
+    fn finds_the_nearest_package() {
+        let repository = Repository::from_sample(
+            r#"
+            # file: Cargo.toml
+            [workspace]
+            # file: crates/a/Cargo.toml
+            [package]
+            name = "a"
+            # file: crates/a/inner/Cargo.toml
+            [package]
+            name = "inner"
+            # file: crates/ab/Cargo.toml
+            [package]
+            name = "ab"
+            "#,
+        );
+        let name = |path: &str| {
+            let package = repository.package_of(Path::new(path));
+            package.and_then(Manifest::package_name)
+        };
+        assert_eq!(name("crates/a/src/lib.rs"), Some("a"));
+        assert_eq!(name("crates/a/inner/src/lib.rs"), Some("inner"));
+        assert_eq!(name("src/lib.rs"), None);
     }
 }
