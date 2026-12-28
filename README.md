@@ -1,0 +1,26 @@
+# repo-check
+
+リポジトリの検査ツール
+
+## インストール方法
+
+```pwsh
+cargo install --locked --git https://github.com/banshutech/repo-check repo-check
+```
+
+## 使い方
+
+以下を実行します。設定ファイルはありません。
+
+```pwsh
+repo-check
+```
+
+| 終了コード | 意味             |
+| ---------- | ---------------- |
+| 0          | 成功             |
+| 2          | 検査できなかった |
+
+## ライセンス
+
+[GPL-3.0-or-later](LICENSE)
