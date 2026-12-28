@@ -42,6 +42,7 @@ repo-check
 | Rust           | 未使用の依存                                                                                                               | `cargo machete`            |
 | Rust           | 未使用の `workspace.dependencies`                                                                                          | `cargo deny`               |
 | GitHub Actions | ワークフロー                                                                                                               | `actionlint`、`shellcheck` |
+| GitHub Actions | [無効化コメント](crates/tools/src/disabling_comments.rs)                                                                   | `repo-check`               |
 
 - ツールの設定（`rustfmt.toml`、`clippy.toml` など）は使わず、どのリポジトリも同じ設定で検査します。`RUSTFLAGS` や `SHELLCHECK_OPTS` のように、検査の結果を変える[環境変数](crates/tools/src/runner/process.rs)も無視します。
 - 秘密情報は、現在のファイルだけを検査します。過去のコミットは検査しません。zip などの圧縮ファイルは、中も1段だけ検査します。

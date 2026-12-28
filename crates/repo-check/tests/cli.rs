@@ -37,6 +37,9 @@ jobs:
   a:
     runs-on: ubuntu-latest
     steps:
+      - run: |
+          # shellcheck shell=bash disable=SC2086
+          echo $HOME
       - run: echo $HOME
 ";
 
@@ -164,11 +167,11 @@ pub const KEY: &str   = "{secret}"; // gitleaks:allow
 }
 
 #[test]
-fn problems_in_a_workflow_are_found() {
+fn comments_in_a_workflow_do_not_hide_problems() {
     let root = testing::create_repository();
     testing::write_file(root.path(), ".github/workflows/ci.yml", WORKFLOW);
     let run = run(root.path(), &[]);
-    let expected = ["- GitHub Actions のワークフロー"];
+    let expected = ["- 無効化コメント", "- GitHub Actions のワークフロー"];
     assert_eq!(run.failures(), expected, "{}", run.stderr);
 }
 
