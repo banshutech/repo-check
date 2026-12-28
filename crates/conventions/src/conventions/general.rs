@@ -8,5 +8,6 @@ pub mod ignored_test;
 pub mod invisible_character;
 pub mod lint_suppression;
 pub mod long_line;
+pub mod loosened_config;
 pub mod trailing_space;
 pub mod unstable_feature;
