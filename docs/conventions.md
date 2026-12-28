@@ -2,7 +2,8 @@
 
 <table>
 <tr><th>分類</th><th>規約</th><th>内容</th><th>根拠</th></tr>
-<tr><th rowspan="8">全般</th><td><a href="#syntax-error"><code>syntax-error</code></a></td><td>ファイルは UTF-8 で保存し、構文エラーのない状態にする。</td><td>独自</td></tr>
+<tr><th rowspan="9">全般</th><td><a href="#syntax-error"><code>syntax-error</code></a></td><td>ファイルは UTF-8 で保存し、構文エラーのない状態にする。</td><td>独自</td></tr>
+<tr><td><a href="#lint-suppression"><code>lint-suppression</code></a></td><td><code>#[allow]</code> などで検査を無効にしない。<code>quote!</code> で生成するコードも同じ。<code>#[automatically_derived]</code> は、<code>quote!</code> や <code>macro_rules!</code> の中でだけ使える。</td><td>独自</td></tr>
 <tr><td><a href="#disabled-code"><code>disabled-code</code></a></td><td><code>#[cfg(false)]</code> や <code>#[cfg(any())]</code> のように、環境を調べなくても偽と決まる条件でコードを残さない。</td><td>独自</td></tr>
 <tr><td><a href="#ignored-test"><code>ignored-test</code></a></td><td><code>#[ignore]</code> でテストを無効にしない。<code>cfg_attr</code> で条件を付けても同じ。</td><td>独自</td></tr>
 <tr><td><a href="#code-before-main"><code>code-before-main</code></a></td><td><code>main</code> の前後に、コードを自動で実行しない。</td><td><a href="https://google.github.io/styleguide/rustguide.html#global-initialization">Google Rust Style Guide</a></td></tr>
@@ -28,6 +29,23 @@ fn main( {}
 
 ```rust
 fn main() {}
+```
+
+### lint-suppression
+
+`#[allow]` などで検査を無効にしない。`quote!` で生成するコードも同じ。`#[automatically_derived]` は、`quote!` や `macro_rules!` の中でだけ使える。
+
+悪い例:
+
+```rust
+#[allow(dead_code)]
+fn unused() {}
+```
+
+良い例:
+
+```rust
+pub fn used() {}
 ```
 
 ### disabled-code
