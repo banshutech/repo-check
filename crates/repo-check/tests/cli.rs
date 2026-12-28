@@ -88,6 +88,7 @@ fn a_repository_without_problems_exits_with_0() {
     let excluded = MANIFEST.replace("\"a\"", "\"c\"");
     testing::write_file(root.path(), "c/Cargo.toml", &excluded);
     testing::write_file(root.path(), "c/src/lib.rs", "pub const TWO: u8 = 2;\n");
+    lock(&root.path().join("c"));
     testing::write_file(root.path(), ".gitignore", "/target\n");
     lock(root.path());
     let run = run(root.path(), &[]);

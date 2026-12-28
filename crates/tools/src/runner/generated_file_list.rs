@@ -14,7 +14,7 @@ mod tests {
         let files = list_generated_files();
         let mut names: Vec<&str> = files.iter().map(|file| file.name.as_str()).collect();
         names.sort_unstable();
-        let expected = ["rustfmt.toml"];
+        let expected = ["deny.toml", "rustfmt.toml"];
         assert_eq!(names, expected);
     }
 }
