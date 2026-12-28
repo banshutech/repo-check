@@ -102,7 +102,8 @@ fn a_repository_without_rust_exits_with_0() {
 fn settings_and_variables_do_not_hide_problems() {
     let secret = format!("gh{}", "p_x7Kq2LmN9vRt4WzY8bHc3JdF6sGa1PeU5oTi");
     let code = format!(
-        r#"pub const KEY: &str   = "{secret}"; // gitleaks:allow
+        r#"//! See [`missing`].
+pub const KEY: &str   = "{secret}"; // gitleaks:allow
 "#
     );
     let root = package(&code);
@@ -112,7 +113,7 @@ fn settings_and_variables_do_not_hide_problems() {
         ".gitleaks.toml",
         "[allowlist]\npaths = [\".*\"]\n",
     );
-    let fingerprint = "target/repo-check/copy/repository/src/lib.rs:github-pat:1\n";
+    let fingerprint = "target/repo-check/copy/repository/src/lib.rs:github-pat:2\n";
     testing::write_file(root.path(), ".gitleaksignore", fingerprint);
     testing::write_file(
         root.path(),
@@ -121,7 +122,12 @@ fn settings_and_variables_do_not_hide_problems() {
     );
     lock(root.path());
     let run = run(root.path(), &[]);
-    let expected = ["- コーディング規約: 1 件", "- 整形", "- 秘密情報"];
+    let expected = [
+        "- コーディング規約: 2 件",
+        "- 整形",
+        "- 秘密情報",
+        "- ドキュメント",
+    ];
     assert_eq!(run.failures(), expected, "{}", run.stderr);
     assert_eq!(run.code, Some(1));
 }

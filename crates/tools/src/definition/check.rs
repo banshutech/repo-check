@@ -1,4 +1,5 @@
 use super::dir_in_repository::DirInRepository;
+use super::environment_variable::EnvironmentVariable;
 
 #[derive(Debug, Clone)]
 pub struct Check {
@@ -7,6 +8,7 @@ pub struct Check {
     pub program: String,
     pub arguments: Vec<String>,
     pub build_role: BuildRole,
+    pub variables: Vec<EnvironmentVariable>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -31,7 +33,13 @@ impl Check {
             program: program.to_owned(),
             arguments: split_arguments(arguments),
             build_role: BuildRole::Independent,
+            variables: Vec::new(),
         }
+    }
+
+    pub fn with_variable(mut self, name: &'static str, value: String) -> Self {
+        self.variables.push(EnvironmentVariable { name, value });
+        self
     }
 
     pub fn needing_build(self) -> Self {

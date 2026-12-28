@@ -33,11 +33,12 @@ repo-check
 | Rust     | [コーディング規約](docs/conventions.md)  | `repo-check`  |
 | Rust     | [整形](crates/tools/src/rust/rustfmt.rs) | `cargo fmt`   |
 | Rust     | ビルド                                   | `cargo build` |
+| Rust     | ドキュメント                             | `cargo doc`   |
 | Rust     | テスト                                   | `cargo test`  |
 
 - ツールの設定（`rustfmt.toml` など）は使わず、どのリポジトリも同じ設定で検査します。`RUSTFLAGS` のように、検査の結果を変える[環境変数](crates/tools/src/runner/process.rs)も無視します。
 - 秘密情報は、現在のファイルだけを検査します。過去のコミットは検査しません。zip などの圧縮ファイルは、中も1段だけ検査します。
-- Rust のコードがあるときは、ルートに `Cargo.toml` が必要です。ビルドとテストは、ルートのワークスペースだけを検査します。`exclude` に書いたワークスペースは、マイコン用など、PC で実行できないことがあるためです。
+- Rust のコードがあるときは、ルートに `Cargo.toml` が必要です。ビルド、ドキュメント、テストは、ルートのワークスペースだけを検査します。`exclude` に書いたワークスペースは、マイコン用など、PC で実行できないことがあるためです。
 
 ## ライセンス
 
