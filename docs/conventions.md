@@ -75,7 +75,8 @@
 <tr><th rowspan="3">マクロ</th><td><a href="#misnamed-macro"><code>misnamed-macro</code></a></td><td>マクロは snake_case、derive マクロは PascalCase で名付ける。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/advice.html#names">Rust Style Guide</a></td></tr>
 <tr><td><a href="#macro-rules-without-braces"><code>macro-rules-without-braces</code></a></td><td><code>macro_rules!</code> は <code>{}</code> で囲む。</td><td><a href="https://doc.rust-lang.org/nightly/style-guide/items.html#macro_rules">Rust Style Guide</a></td></tr>
 <tr><td><a href="#macro-without-visibility"><code>macro-without-visibility</code></a></td><td>型を定義する公開マクロは、属性と可視性も受け取る。</td><td><a href="https://rust-lang.github.io/api-guidelines/macros.html#c-macro-attr">Rust API Guidelines</a></td></tr>
-<tr><th rowspan="1">Cargo.toml</th><td><a href="#old-edition"><code>old-edition</code></a></td><td><code>edition</code> は 2024 にする。</td><td>独自</td></tr>
+<tr><th rowspan="2">Cargo.toml</th><td><a href="#rust-in-package-name"><code>rust-in-package-name</code></a></td><td>パッケージ名に <code>rs</code> や <code>rust</code> を付けない。</td><td><a href="https://rust-lang.github.io/api-guidelines/naming.html#c-case">Rust API Guidelines</a></td></tr>
+<tr><td><a href="#old-edition"><code>old-edition</code></a></td><td><code>edition</code> は 2024 にする。</td><td>独自</td></tr>
 </table>
 
 例の中の `// file:` と `# file:` は、ファイルの区切りを表す。
@@ -1723,6 +1724,28 @@ macro_rules! define_id {
 ```
 
 ## Cargo.toml
+
+### rust-in-package-name
+
+パッケージ名に `rs` や `rust` を付けない。
+
+悪い例:
+
+```toml
+# file: Cargo.toml
+[package]
+name = "json-rs"
+edition = "2024"
+```
+
+良い例:
+
+```toml
+# file: Cargo.toml
+[package]
+name = "json"
+edition = "2024"
+```
 
 ### old-edition
 

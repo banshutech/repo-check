@@ -75,5 +75,6 @@ pub const ALL: &[Convention] = &[
     Convention::new("macro-rules-without-braces")
         .for_files(macros::macro_rules_without_braces::check),
     Convention::new("macro-without-visibility").for_files(macros::macro_without_visibility::check),
+    Convention::new("rust-in-package-name").for_repository(manifests::rust_in_package_name::check),
     Convention::new("old-edition").for_repository(manifests::old_edition::check),
 ];
