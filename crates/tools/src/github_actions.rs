@@ -20,7 +20,7 @@ pub fn check(repository: &Repository) -> Option<Check> {
     Some(check.with_argument(UNKNOWN_RUNNER.to_owned()))
 }
 
-fn is_workflow(path: &Path) -> bool {
+pub fn is_workflow(path: &Path) -> bool {
     let extension = path.extension();
     let is_yaml = extension.is_some_and(|extension| extension == "yml" || extension == "yaml");
     path.starts_with(".github/workflows") && is_yaml

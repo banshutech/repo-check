@@ -5,6 +5,10 @@ use std::path::PathBuf;
 pub enum Error {
     #[error("`{program}` を起動できません。インストールされているか確認してください")]
     Start { program: String, source: io::Error },
+    #[error("結果を出力できません")]
+    Print { source: io::Error },
+    #[error("`{path}` を読み込めません")]
+    Read { path: PathBuf, source: io::Error },
     #[error("`{path}` に書き込めません")]
     Write { path: PathBuf, source: io::Error },
     #[error("`{path}` を削除できません")]

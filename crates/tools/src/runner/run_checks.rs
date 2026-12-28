@@ -1,17 +1,35 @@
 use super::{check_list, generated_file_list, process, scratch_files};
-use crate::Error;
 use crate::definition::check::{BuildRole, Check, Outcome};
+use crate::{Error, disabling_comments};
 use repository::Repository;
+use std::io;
 use std::path::Path;
 
 pub fn run_checks(root: &Path, repository: &Repository) -> Result<Vec<String>, Error> {
     let generated = generated_file_list::list_generated_files(repository);
     scratch_files::prepare(root, &generated, &repository.paths)?;
+    let mut failures = check_disabling_comments(root, repository)?;
     let checks = check_list::list_checks(repository);
-    run_in_order(&checks, &|check| {
+    failures.extend(run_in_order(&checks, &|check| {
         eprintln!("\n[{}] {}", check.title(), check.shown_command());
         process::run(check, root)
-    })
+    })?);
+    Ok(failures)
+}
+
+fn check_disabling_comments(root: &Path, repository: &Repository) -> Result<Vec<String>, Error> {
+    use std::io::Write;
+
+    let comments = disabling_comments::find(root, repository)?;
+    let mut output = io::stdout().lock();
+    for comment in &comments {
+        writeln!(output, "{comment}").map_err(|source| Error::Print { source })?;
+    }
+    if comments.is_empty() {
+        Ok(Vec::new())
+    } else {
+        Ok(vec!["無効化コメント".to_owned()])
+    }
 }
 
 fn run_in_order(

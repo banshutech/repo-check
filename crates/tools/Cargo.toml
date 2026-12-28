@@ -6,7 +6,7 @@ license.workspace = true
 publish.workspace = true
 repository.workspace = true
 rust-version.workspace = true
-description = "外部のツールを実行するためのライブラリ"
+description = "Clippyなどのツールと、無効化コメントの検査を実行するためのライブラリ"
 
 [dependencies]
 proc-macro2.workspace = true
