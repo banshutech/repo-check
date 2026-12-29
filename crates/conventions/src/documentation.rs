@@ -1,7 +1,7 @@
 use crate::conventions;
 use crate::sample_report;
 
-const DOCUMENT: &str = include_str!("../../../docs/conventions.md");
+const DOCUMENT: &str = include_str!("../../../docs/rust-conventions.md");
 
 struct Section {
     id: &'static str,
