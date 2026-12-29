@@ -37,7 +37,9 @@ fn find_missing_tools(checks: &[Check], root: &Path) -> Vec<String> {
 fn find_missing_tool(tool: &RequiredTool, check: &Check, root: &Path) -> Option<String> {
     let mut words = tool.version_command.split(' ');
     let program = words.next().unwrap_or_default();
-    let mut command = process::build_command(program, check, root);
+    let Ok(mut command) = process::build_command(program, check, root) else {
+        return Some(program.to_owned());
+    };
     command
         .args(words)
         .env("CARGO_TERM_COLOR", "never")
