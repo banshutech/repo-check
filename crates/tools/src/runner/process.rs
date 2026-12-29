@@ -1,8 +1,12 @@
 use crate::Error;
 use crate::definition::check::{Check, Outcome, SuccessCondition};
+use crate::definition::scratch_dir;
 use std::env;
-use std::path::Path;
+use std::io;
+use std::path::{self, Path};
 use std::process::Command;
+
+const CLIPPY_SETTINGS_DIR: &str = "CLIPPY_CONF_DIR";
 
 const CONFUSES_CARGO_MACHETE: &str = "CARGO_PKG_NAME";
 
@@ -18,7 +22,7 @@ pub fn run(check: &Check, root: &Path) -> Result<Outcome, Error> {
         program: check.program.clone(),
         source,
     };
-    let mut command = build_command(&check.program, check, root);
+    let mut command = build_command(&check.program, check, root).map_err(start_error)?;
     command.args(&check.arguments).args(&check.lint_arguments);
     match check.success_condition {
         SuccessCondition::ExitCodes(successes) => {
@@ -37,7 +41,7 @@ pub fn run(check: &Check, root: &Path) -> Result<Outcome, Error> {
     }
 }
 
-pub fn build_command(program: &str, check: &Check, root: &Path) -> Command {
+pub fn build_command(program: &str, check: &Check, root: &Path) -> io::Result<Command> {
     let mut command = Command::new(program);
     command.current_dir(root.join(check.dir.as_path()));
     for (name, _) in env::vars_os() {
@@ -45,10 +49,12 @@ pub fn build_command(program: &str, check: &Check, root: &Path) -> Command {
             command.env_remove(name);
         }
     }
+    let settings_dir = path::absolute(root.join(scratch_dir::PATH))?;
+    command.env(CLIPPY_SETTINGS_DIR, settings_dir);
     for variable in &check.variables {
         command.env(variable.name, &variable.value);
     }
-    command
+    Ok(command)
 }
 
 fn is_ignored(variable: &str) -> bool {
@@ -86,6 +92,19 @@ mod tests {
         assert!(is_ignored("CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS"));
         assert!(is_ignored("CARGO_ENCODED_RUSTDOCFLAGS"));
         assert!(!is_ignored("PATH") && !is_ignored("CARGO_TARGET_DIR"));
+    }
+
+    #[test]
+    fn clippy_finds_its_settings_from_any_directory() {
+        let command = build_command("cargo", &check("cargo"), Path::new("."));
+        let command = command.expect("the current directory exists");
+        let expected = env::current_dir().expect("the current directory exists");
+        let expected = expected.join("target").join("repo-check");
+        let dir = command
+            .get_envs()
+            .find(|(name, _)| *name == CLIPPY_SETTINGS_DIR);
+        let dir = dir.and_then(|(_, value)| value).map(Path::new);
+        assert_eq!(dir, Some(expected.as_path()));
     }
 
     #[test]

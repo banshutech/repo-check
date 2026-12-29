@@ -12,9 +12,7 @@ pub fn list_checks(workspace: &Workspace<'_>) -> Vec<Check> {
     checks.extend(production_check(workspace, &dir));
     checks.push(casts::check(&dir));
     let clippy = RequiredTool::new("clippy", "cargo clippy --version");
-    let settings_dir = dir.path_to(scratch_dir::PATH);
     let complete = |check: Check| {
-        let check = check.with_variable("CLIPPY_CONF_DIR", settings_dir.clone());
         let check = check.needing_build();
         check.with_required_tool(clippy.clone())
     };
