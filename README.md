@@ -69,10 +69,10 @@ jobs:
 | Rust           | 未使用の `workspace.dependencies`                                                                                          | `cargo deny`               |
 | GitHub Actions | ワークフロー                                                                                                               | `actionlint`、`shellcheck` |
 | GitHub Actions | [無効化コメント](crates/tools/src/disabling_comments.rs)                                                                   | `repo-check`               |
-| Python         | 整形、lint                                                                                                                 | `ruff`                     |
+| Python         | [コーディング規約](docs/python-conventions.md)                                                                             | `repo-check`               |
+| Python         | 整形、[lint](crates/tools/src/python/ruff.toml)                                                                            | `ruff`                     |
 | Python         | [型](crates/tools/src/python/basedpyright.json)                                                                            | `basedpyright`             |
 | Python         | テスト                                                                                                                     | `pytest`                   |
-| Python         | [無効化コメント](crates/tools/src/disabling_comments.rs)                                                                   | `repo-check`               |
 
 - ツールの設定（`rustfmt.toml`、`clippy.toml`、`pyproject.toml` の `[tool.ruff]` など）は使わず、どのリポジトリも同じ設定で検査します。`RUSTFLAGS` や `PYTEST_ADDOPTS` のように、検査の結果を変える[環境変数](crates/tools/src/runner/process.rs)も無視します。
 - 秘密情報は、現在のファイルだけを検査します。過去のコミットは検査しません。zip などの圧縮ファイルは、中も1段だけ検査します。
@@ -82,7 +82,7 @@ jobs:
 - 依存のライセンスは、自分のコードの公開を求めず、GPL-3.0 と両立するものだけを使えます。
 - パッケージ名とライブラリ名が違う依存は、`Cargo.toml` の `[package.metadata.cargo-machete]` に `renamed = { rustls-webpki = "webpki" }` のように書くと、未使用と間違われません。
 - ワークフローの `runs-on` の名前は検査しません。セルフホストランナーの名前と打ち間違いを区別できないためです。
-- Python は、`pyproject.toml` があるフォルダの中だけを検査します。
+- Python は、`pyproject.toml` があるフォルダの中だけを検査します。ノートブックは、整形と lint だけを検査します。Python 3.10 以降が必要です。
 
 ## ライセンス
 
