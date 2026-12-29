@@ -24,15 +24,51 @@ runs:
       if: hashFiles('**/bun.lock') != ''
       uses: oven-sh/setup-bun@v2
 
+    # ツールのビルドには時間がかかるので、できたものを次の実行でも使う。
+    # バージョンを書いているこのファイルか、repo-check のソースが変わったら、ビルドし直す。
+    - name: Cache keys
+      id: keys
+      run: |
+        cd "$GITHUB_ACTION_PATH"
+        echo "go=$(sha256sum < action.yml | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+        files=$(find . \( -name .git -o -name target \) -prune -o -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum)
+        echo "repo-check=$(sha256sum <<< "$files" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      shell: bash
+
+    - name: Cached Go tools
+      id: go
+      uses: actions/cache@v6
+      with:
+        path: ${{ runner.temp }}/repo-check/go
+        key: repo-check-go-${{ runner.os }}-${{ runner.arch }}-${{ steps.keys.outputs.go }}
+
     - name: Go tools
+      if: steps.go.outputs.cache-hit != 'true'
       run: |
         go install github.com/zricethezav/gitleaks/v8@v8.30.1
         go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
-        echo "$GOBIN" >> "$GITHUB_PATH"
       shell: bash
       env:
-        GOBIN: ${{ runner.temp }}/repo-check
+        GOBIN: ${{ runner.temp }}/repo-check/go
+
+    - name: Cached repo-check
+      id: repo-check
+      uses: actions/cache@v6
+      with:
+        path: ${{ runner.temp }}/repo-check/rust
+        key: repo-check-rust-${{ runner.os }}-${{ runner.arch }}-${{ steps.keys.outputs.repo-check }}
 
     - name: repo-check
-      run: cargo +stable install --locked --path "$GITHUB_ACTION_PATH/crates/repo-check"
+      if: steps.repo-check.outputs.cache-hit != 'true'
+      run: cargo +stable install --locked --path "$GITHUB_ACTION_PATH/crates/repo-check" --root "$ROOT"
       shell: bash
+      env:
+        ROOT: ${{ runner.temp }}/repo-check/rust
+
+    - name: PATH
+      run: |
+        echo "$TOOLS/go" >> "$GITHUB_PATH"
+        echo "$TOOLS/rust/bin" >> "$GITHUB_PATH"
+      shell: bash
+      env:
+        TOOLS: ${{ runner.temp }}/repo-check
