@@ -196,7 +196,7 @@ pub fn used() {}
 次の設定が対象になる。
 
 - `Cargo.toml` の `[lints]` と `[workspace.lints]` の `allow`
-- `Cargo.toml` の `[package.metadata.cargo-machete]` と `[workspace.metadata.cargo-machete]` の `ignored`
+- `Cargo.toml` の `[package.metadata.cargo-machete]` と `[workspace.metadata.cargo-machete]` の `ignored`。パッケージ名とライブラリ名が違う依存が未使用と間違われるときは、代わりに `renamed = { rustls-webpki = "webpki" }` のように書く。
 - `.cargo/config.toml` の `[alias]` の `clippy`、`deny`、`fmt`、`machete`
 - `.cargo/config.toml` の `[env]` の、`CLIPPY_` で始まる名前
 - `.cargo/config.toml` の `[build]` と `[target.名前]` の `rustflags` の、`-A`、`--allow`、`--cap-lints`、`--force-warn`、`@ファイル`
