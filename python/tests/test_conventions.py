@@ -85,6 +85,14 @@ def test_text_that_looks_like_a_comment_is_not_reported() -> None:
     assert _find(source) == []
 
 
+def test_dependencies_of_a_script_are_not_reported() -> None:
+    block = '# /// script\n# dependencies = ["rich"]\n#\n# ///\n'
+    assert _find(f"#!/usr/bin/env python3\n{block}# a\n") == ["6:comment"]
+    assert _find(f"import rich\n\n{block}") == []
+    unclosed = ["1:comment", "2:comment"]
+    assert _find("# /// script\n# dependencies = []\n") == unclosed
+
+
 def test_column_counts_characters() -> None:
     violations = conventions.find_violations(
         "あ = 1; [x for y in z for x in y]"

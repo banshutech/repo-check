@@ -2,7 +2,7 @@
 
 [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html) と [PEP 8](https://peps.python.org/pep-0008/) に合わせる。2つが違うときは、Google に合わせる。
 
-コメントだけは、Rust と同じ独自の規約にする。ガイドは、公開するものの docstring を求めている。
+コメントだけは、Rust や TypeScript と同じ独自の規約にし、ツールが読むものだけを書けるようにする。ガイドは、公開するものの docstring を求めている。
 
 ## ガイドの項目と検査
 
@@ -34,7 +34,7 @@
 
 <table>
 <tr><th>規約</th><th>内容</th><th>根拠</th></tr>
-<tr><td><a href="#comment"><code>comment</code></a></td><td>コメントと docstring を書かず、名前とコードで伝える。書けるのは、1行目の <code>#!</code> だけ。</td><td>独自</td></tr>
+<tr><td><a href="#comment"><code>comment</code></a></td><td>コメントと docstring を書かず、名前とコードで伝える。書けるのは、1行目の <code>#!</code> と、スクリプトの依存を書く <code># /// script</code> から <code># ///</code> までだけ。</td><td>独自</td></tr>
 <tr><td><a href="#imported-member"><code>imported-member</code></a></td><td>クラス、関数、定数をインポートせず、モジュールをインポートして <code>モジュール.名前</code> と書く。<code>collections.abc</code>、<code>typing</code>、<code>typing_extensions</code> は除く。</td><td><a href="https://google.github.io/styleguide/pyguide.html#22-imports">Google Python Style Guide</a></td></tr>
 <tr><td><a href="#nested-comprehension"><code>nested-comprehension</code></a></td><td>内包表記の <code>for</code> と <code>if</code> は、1つずつまでにする。</td><td><a href="https://google.github.io/styleguide/pyguide.html#27-comprehensions--generator-expressions">Google Python Style Guide</a></td></tr>
 <tr><td><a href="#static-method"><code>static-method</code></a></td><td><code>staticmethod</code> を使わず、モジュールの関数にする。ライブラリのメソッドを上書きするために必要なときは、<code>override</code> も付ける。</td><td><a href="https://google.github.io/styleguide/pyguide.html#217-function-and-method-decorators">Google Python Style Guide</a></td></tr>
@@ -43,7 +43,7 @@
 
 ### comment
 
-コメントと docstring を書かず、名前とコードで伝える。書けるのは、1行目の `#!` だけ。
+コメントと docstring を書かず、名前とコードで伝える。書けるのは、1行目の `#!` と、スクリプトの依存を書く `# /// script` から `# ///` までだけ。
 
 悪い例:
 

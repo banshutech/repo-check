@@ -49,6 +49,10 @@ _TEST_FILE = re.compile(
     r"(.*/)?(tests?/.*|test_[^/]*|[^/]*_test|conftest)\.pyi?"
 )
 
+_SCRIPT_DEPENDENCIES = re.compile(
+    r"^# /// script\n(?:#(?: .*)?\n)+?# ///$", re.MULTILINE
+)
+
 _Located: TypeAlias = ast.stmt | ast.expr | ast.alias | ast.arg
 
 _FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
@@ -93,10 +97,16 @@ def find_violations(source: str, *, is_test: bool = False) -> list[Violation]:
 
 
 def _find_comments(source: str) -> Iterator[Violation]:
+    block = _SCRIPT_DEPENDENCIES.search(source)
+    script_lines = range(0)
+    if block is not None:
+        first = source.count("\n", 0, block.start()) + 1
+        script_lines = range(first, first + block.group().count("\n") + 1)
     for token in tokenize.generate_tokens(io.StringIO(source).readline):
         line, column = token.start
         is_shebang = line == 1 and token.string.startswith("#!")
-        if token.type == tokenize.COMMENT and not is_shebang:
+        is_for_tools = is_shebang or line in script_lines
+        if token.type == tokenize.COMMENT and not is_for_tools:
             yield Violation(line, column + 1, COMMENT)
 
 
