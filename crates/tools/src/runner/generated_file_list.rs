@@ -1,9 +1,9 @@
 use crate::definition::generated_file::GeneratedFile;
-use crate::{github_actions, python, rust, typescript};
+use crate::{github_actions, markdown, python, rust, typescript};
 use repository::Repository;
 
 pub fn list_generated_files(repository: &Repository) -> Vec<GeneratedFile> {
-    let mut files = vec![github_actions::no_settings()];
+    let mut files = vec![github_actions::no_settings(), markdown::rumdl::settings()];
     files.extend(python::checks::list_generated_files(repository));
     files.extend(typescript::checks::list_generated_files());
     files.extend(rust::checks::list_generated_files(repository));
@@ -43,6 +43,7 @@ mod tests {
             "ruff-1-py/files.txt",
             "ruff-1-py/pyproject.toml",
             "ruff.toml",
+            "rumdl.toml",
             "rustfmt.toml",
             "typescript-ignore",
         ];

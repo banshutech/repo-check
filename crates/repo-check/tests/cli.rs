@@ -176,6 +176,22 @@ fn comments_in_a_workflow_do_not_hide_problems() {
 }
 
 #[test]
+fn settings_and_ignore_files_do_not_hide_problems_in_markdown() {
+    let root = testing::create_repository();
+    let text = "# a\n\n[missing file](missing.md), [missing heading](docs/b.md#missing)\n";
+    testing::write_file(root.path(), "README.md", text);
+    testing::write_file(root.path(), "docs/b.md", "# b\n");
+    let settings = "[global]\ndisable = [\"MD051\", \"MD057\"]\nexclude = [\"*.md\"]\n";
+    testing::write_file(root.path(), ".rumdl.toml", settings);
+    testing::write_file(root.path(), ".markdownlintignore", "*.md\n");
+    let run = run(root.path(), &[]);
+    assert_eq!(run.failures(), ["- Markdown の規約"], "{}", run.stderr);
+    for rule in ["MD051", "MD057"] {
+        assert!(run.stdout.contains(rule), "{}", run.stdout);
+    }
+}
+
+#[test]
 fn a_folder_inside_a_repository_is_not_a_root() {
     let root = testing::create_repository();
     testing::write_file(root.path(), "docs/a.md", "# a\n");

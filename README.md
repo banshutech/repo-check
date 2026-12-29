@@ -6,7 +6,7 @@
 
 ```pwsh
 cargo install --locked --git https://github.com/banshutech/repo-check repo-check
-cargo install --locked cargo-deny@0.22.3 cargo-machete@0.10.1
+cargo install --locked cargo-deny@0.22.3 cargo-machete@0.10.1 rumdl@0.4.4
 winget install Gitleaks.Gitleaks rhysd.actionlint koalaman.shellcheck
 ```
 
@@ -76,6 +76,7 @@ TypeScript のリポジトリでは、`repo-check` の前に `bun install --froz
 <tr><td>脆弱性、<a href="crates/tools/src/rust/cargo_deny/deny.toml">ライセンス、取得元</a></td><td><code>cargo deny</code></td></tr>
 <tr><td>未使用の依存</td><td><code>cargo machete</code></td></tr>
 <tr><td>未使用の <code>workspace.dependencies</code></td><td><code>cargo deny</code></td></tr>
+<tr><td>Markdown</td><td><a href="docs/md-conventions.md">規約</a></td><td><code>rumdl</code></td></tr>
 <tr><td rowspan="2">GitHub Actions</td><td>ワークフロー</td><td><code>actionlint</code>、<code>shellcheck</code></td></tr>
 <tr><td><a href="crates/tools/src/disabling_comments.rs">無効化コメント</a></td><td><code>repo-check</code></td></tr>
 <tr><td rowspan="5">Python</td><td><a href="docs/python-conventions.md">コーディング規約</a></td><td><code>repo-check</code></td></tr>

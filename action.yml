@@ -14,7 +14,7 @@ runs:
     - name: Prebuilt tools
       uses: taiki-e/install-action@v2
       with:
-        tool: cargo-deny@0.22.3,cargo-machete@0.10.1,shellcheck@0.12.0
+        tool: cargo-deny@0.22.3,cargo-machete@0.10.1,rumdl@0.4.4,shellcheck@0.12.0
 
     - name: Python tools
       if: hashFiles('**/pyproject.toml') != ''

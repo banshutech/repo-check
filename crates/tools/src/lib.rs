@@ -7,6 +7,7 @@ mod disabling_comments;
 mod error;
 mod github_actions;
 mod gitleaks;
+mod markdown;
 mod python;
 mod runner;
 mod rust;
