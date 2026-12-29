@@ -1,4 +1,6 @@
 {
   "enableTypeIgnoreComments": false,
+  "reportImplicitRelativeImport": "error",
+  "reportMissingTypeArgument": "error",
   "typeCheckingMode": "standard"
 }

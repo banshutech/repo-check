@@ -16,10 +16,13 @@ pub fn is_notebook(path: &Path) -> bool {
 
 pub fn is_test(path: &Path) -> bool {
     let name = path.file_name().unwrap_or_default().to_string_lossy();
-    let is_in_tests = path.iter().any(|dir| dir == "test" || dir == "tests");
-    is_in_tests
+    is_in_tests(path)
         && (name.starts_with("test_") || name.ends_with("_test.py"))
         && name.ends_with(".py")
+}
+
+pub fn is_in_tests(path: &Path) -> bool {
+    path.iter().any(|dir| dir == "test" || dir == "tests")
 }
 
 #[cfg(test)]

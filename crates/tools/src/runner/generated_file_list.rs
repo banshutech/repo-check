@@ -32,9 +32,11 @@ mod tests {
             "basedpyright-1-py.json",
             "basedpyright.json",
             "clippy.toml",
+            "conventions.py",
             "deny.toml",
             "ruff-1-py/files.txt",
             "ruff-1-py/pyproject.toml",
+            "ruff.toml",
             "rustfmt.toml",
         ];
         assert_eq!(names, expected);

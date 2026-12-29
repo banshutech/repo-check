@@ -1,3 +1,4 @@
+use crate::python::python_file;
 use crate::python::python_project::PythonProject;
 use crate::{Error, github_actions};
 use repository::{LineNumber, Repository};
@@ -5,7 +6,7 @@ use std::fmt::{self, Display, Formatter};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const PYTHON_MARKS: &[&str] = &["fmt:", "isort:", "pyright:", "ruff: isort:", "yapf:"];
+const RUFF_MARKS: &[&str] = &["fmt:", "isort:", "ruff: isort:", "yapf:"];
 
 type IsDisabling = fn(&str) -> bool;
 
@@ -46,16 +47,15 @@ fn list_searched_files(repository: &Repository) -> Vec<(PathBuf, IsDisabling)> {
         }
     }
     for project in PythonProject::find_all(repository) {
-        for path in project.files {
-            files.push((path, disables_a_python_tool));
-        }
+        let paths = project.files.into_iter();
+        let notebooks = paths.filter(|path| python_file::is_notebook(path));
+        files.extend(notebooks.map(|path| (path, disables_ruff as IsDisabling)));
     }
     files
 }
 
-fn disables_a_python_tool(comment: &str) -> bool {
-    let is_strict = comment.trim_end() == "pyright: strict";
-    !is_strict && PYTHON_MARKS.iter().any(|mark| comment.starts_with(mark))
+fn disables_ruff(comment: &str) -> bool {
+    RUFF_MARKS.iter().any(|mark| comment.starts_with(mark))
 }
 
 fn disables_shellcheck(comment: &str) -> bool {
@@ -81,19 +81,8 @@ mod tests {
 
     #[test]
     fn comments_that_turn_a_check_off_are_found() {
-        let text = "x = f()  # pyright: ignore\n# fmt: off\n# a note about fmt\n";
-        assert_eq!(
-            find_lines(disables_a_python_tool, text),
-            [1, 2].map(LineNumber::new)
-        );
-        let text = "# isort: skip_file\n# ruff: isort: off\n";
-        assert_eq!(
-            find_lines(disables_a_python_tool, text),
-            [1, 2].map(LineNumber::new)
-        );
-        let text = "# pyright: strict\n# pyright: basic\n";
-        let second_line = [LineNumber::new(2)];
-        assert_eq!(find_lines(disables_a_python_tool, text), second_line);
+        let text = "# fmt: off\n# a note about fmt\n# ruff: isort: off\n";
+        assert_eq!(find_lines(disables_ruff, text), [1, 3].map(LineNumber::new));
         let text = "# shellcheck disable=SC2086\n# fmt:\n";
         assert_eq!(find_lines(disables_shellcheck, text), [LineNumber::FIRST]);
         let text = "# shellcheck shell=bash disable=SC2086\n#shellcheck  disable=SC2086\n";
@@ -107,27 +96,27 @@ mod tests {
     fn a_file_in_another_encoding_is_read_too() {
         let root = testing::create_directory();
         let text = b"# \x82\xa0\n# fmt: off\n";
-        fs::write(root.path().join("a.py"), text).expect("the root is writable");
-        let repository = sample_repository::with_files(&["pyproject.toml", "a.py"]);
+        fs::write(root.path().join("a.ipynb"), text).expect("the root is writable");
+        let repository = sample_repository::with_files(&["pyproject.toml", "a.ipynb"]);
         let found = find(root.path(), &repository).expect("the file exists");
         let found: Vec<String> = found.iter().map(ToString::to_string).collect();
         assert_eq!(found.len(), 1);
-        assert!(found[0].starts_with("a.py:2: "), "{found:?}");
+        assert!(found[0].starts_with("a.ipynb:2: "), "{found:?}");
     }
 
     #[test]
-    fn only_workflows_and_python_projects_are_searched() {
+    fn only_workflows_and_notebooks_of_projects_are_searched() {
         let paths = [
             ".github/workflows/ci.yml",
             "a.yml",
             "api/a.ipynb",
             "api/a.pyi",
             "api/pyproject.toml",
-            "scripts/b.py",
+            "scripts/b.ipynb",
         ];
         let files = list_searched_files(&sample_repository::with_files(&paths)).into_iter();
         let files: Vec<PathBuf> = files.map(|(path, _)| path).collect();
-        let expected = [".github/workflows/ci.yml", "api/a.ipynb", "api/a.pyi"];
+        let expected = [".github/workflows/ci.yml", "api/a.ipynb"];
         assert_eq!(files, expected.map(PathBuf::from));
     }
 }
