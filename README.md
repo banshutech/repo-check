@@ -99,19 +99,10 @@ TypeScript のリポジトリでは、`repo-check` の前に `bun install --froz
 
 ## 開発
 
-repo-check を直してコミットしたときに、手元の `repo-check` コマンドも自動で入れ直すには、`.git/hooks/post-commit` に次の内容を置きます。フックはコミットされないので、PC ごとに置いてください。
+次の設定をすると、コミットしたときに、手元の `repo-check` コマンドも[自動で入れ直します](.githooks/post-commit)。PC ごとに一度だけ実行してください。
 
-```sh
-#!/bin/sh
-# rebase 中は、作り直すコミットの数だけビルドが走るので飛ばす
-if [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; then
-    exit 0
-fi
-
-if ! cargo install --locked --path crates/repo-check; then
-    echo "repo-check を入れ直せませんでした。コミットは残り、コマンドは前の版のままです" >&2
-    exit 1
-fi
+```pwsh
+git config core.hooksPath .githooks
 ```
 
 rebase と `git pull` のあとは、`git hook run post-commit` で入れ直してください。

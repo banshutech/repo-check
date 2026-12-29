@@ -1,0 +1,10 @@
+#!/bin/sh
+# rebase 中は、作り直すコミットの数だけビルドが走るので飛ばす
+if [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; then
+    exit 0
+fi
+
+if ! cargo install --locked --path crates/repo-check; then
+    echo "repo-check を入れ直せませんでした。コミットは残り、コマンドは前の版のままです" >&2
+    exit 1
+fi
