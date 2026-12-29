@@ -1,6 +1,10 @@
 use std::ffi::OsStr;
 use std::path::Path;
 
+pub(crate) fn is_read(path: &Path) -> bool {
+    is_checked(path) || is_package_json(path)
+}
+
 pub(crate) fn is_checked(path: &Path) -> bool {
     is_rust(path) || is_checked_toml(path)
 }
@@ -26,6 +30,11 @@ pub fn is_python_project(path: &Path) -> bool {
 }
 
 #[must_use]
+pub fn is_package_json(path: &Path) -> bool {
+    path.file_name() == Some(OsStr::new("package.json"))
+}
+
+#[must_use]
 pub fn is_checked_toml(path: &Path) -> bool {
     is_manifest(path) || is_cargo_config(path) || is_python_project(path)
 }
@@ -40,6 +49,7 @@ mod tests {
         assert!(!is_cargo_config(Path::new("config.toml")));
         assert!(is_manifest(Path::new("a/Cargo.toml")) && is_rust(Path::new("a/b.rs")));
         assert!(is_python_project(Path::new("a/pyproject.toml")));
+        assert!(is_package_json(Path::new("a/package.json")));
         assert!(!is_manifest(Path::new("a/MyCargo.toml")) && !is_rust(Path::new("rs")));
     }
 }

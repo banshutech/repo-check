@@ -14,4 +14,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./
+      - run: bun install --frozen-lockfile
+        working-directory: typescript
       - run: repo-check

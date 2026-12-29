@@ -11,6 +11,7 @@ pub struct Repository {
     pub manifests: Vec<Manifest>,
     pub cargo_configs: Vec<TomlFile>,
     pub python_projects: Vec<TomlFile>,
+    pub package_jsons: Vec<TextFile>,
     pub non_utf8_files: Vec<PathBuf>,
     pub toml_syntax_errors: Vec<TomlSyntaxError>,
 }
@@ -24,8 +25,8 @@ impl Repository {
         paths.sort();
         let mut files = Vec::new();
         let mut non_utf8_files = Vec::new();
-        let checked = paths.iter().filter(|path| file_names::is_checked(path));
-        for path in checked {
+        let read = paths.iter().filter(|path| file_names::is_read(path));
+        for path in read {
             match TextFile::read(root, path)? {
                 Some(file) => files.push(file),
                 None => non_utf8_files.push(path.clone()),
@@ -59,6 +60,8 @@ impl Repository {
         self.paths.push(file.path.clone());
         if file_names::is_rust(&file.path) {
             self.rust_files.insert(file.path.clone(), file);
+        } else if file_names::is_package_json(&file.path) {
+            self.package_jsons.push(file);
         } else if file_names::is_checked_toml(&file.path) {
             match TomlFile::parse(file) {
                 Ok(file) if file_names::is_manifest(&file.path) => {
@@ -104,6 +107,7 @@ mod tests {
             "Cargo.toml",
             ".cargo/config.toml",
             "README.md",
+            "package.json",
             "pyproject.toml",
         ] {
             testing::write_file(root, path, "");
@@ -116,6 +120,7 @@ mod tests {
             "Cargo.toml",
             "README.md",
             "old.rs",
+            "package.json",
             "pyproject.toml",
             "src/lib.rs",
         ];
@@ -124,6 +129,8 @@ mod tests {
         assert_eq!(repository.manifests.len(), 1);
         assert_eq!(repository.cargo_configs.len(), 1);
         assert_eq!(repository.python_projects.len(), 1);
+        assert_eq!(repository.package_jsons.len(), 1);
+        assert_eq!(repository.count_checked_files(), 5);
         assert_eq!(repository.non_utf8_files, [PathBuf::from("old.rs")]);
     }
 

@@ -9,6 +9,7 @@ globset = "0.4"
 proc-macro2 = { version = "1", features = ["span-locations"] }
 quote = "1"
 repository = { path = "crates/repository" }
+serde_json = "1"
 spdx = "0.13"
 tempfile = "3"
 testing = { path = "crates/testing" }

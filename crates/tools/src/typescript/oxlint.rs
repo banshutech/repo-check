@@ -1,5 +1,5 @@
-use super::bun;
 use super::typescript_project::TypeScriptProject;
+use super::{bun, ignore_file};
 use crate::definition::check::Check;
 use crate::definition::generated_file::GeneratedFile;
 use crate::definition::scratch_dir;
@@ -9,15 +9,26 @@ const SETTINGS_NAME: &str = "oxlint.json";
 const JAVASCRIPT: &str = "**/*.{cjs,js,jsx,mjs}";
 
 pub fn check(project: &TypeScriptProject) -> Option<Check> {
+    build_check(project, "TypeScript の lint", SETTINGS_NAME)
+        .map(|check| check.with_argument("--type-aware".to_owned()))
+}
+
+pub fn build_check(
+    project: &TypeScriptProject,
+    name: &'static str,
+    settings_name: &str,
+) -> Option<Check> {
     if project.files.is_empty() {
         return None;
     }
-    let settings = project
-        .dir
-        .path_to(&format!("{}/{SETTINGS_NAME}", scratch_dir::PATH));
-    let options = "--type-aware --disable-nested-config --deny-warnings";
-    let command = format!("oxlint {options} --config {settings} --ignore-pattern {JAVASCRIPT}");
-    let mut check = bun::build_check(project, "TypeScript の lint", &command);
+    let dir = project.dir.path_to(scratch_dir::PATH);
+    let settings = format!("--disable-nested-config --config {dir}/{settings_name}");
+    let ignored = format!(
+        "--ignore-path {dir}/{} --ignore-pattern {JAVASCRIPT}",
+        ignore_file::NAME
+    );
+    let command = format!("oxlint --deny-warnings {settings} {ignored}");
+    let mut check = bun::build_check(project, name, &command);
     for dir in &project.nested_dirs {
         check = check.with_argument("--ignore-pattern".to_owned());
         check = check.with_argument(format!("/{}/**", project.path_from_project(dir)));

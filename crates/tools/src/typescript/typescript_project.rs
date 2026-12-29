@@ -1,4 +1,4 @@
-use super::typescript_file;
+use super::{package_json, typescript_file};
 use crate::definition::dir_in_repository::DirInRepository;
 use repository::Repository;
 use std::path::{Path, PathBuf};
@@ -8,6 +8,7 @@ pub struct TypeScriptProject {
     pub files: Vec<PathBuf>,
     pub config_dirs: Vec<PathBuf>,
     pub nested_dirs: Vec<PathBuf>,
+    pub has_test_script: bool,
 }
 
 impl TypeScriptProject {
@@ -28,11 +29,15 @@ impl TypeScriptProject {
             let paths: Vec<PathBuf> = paths.cloned().collect();
             let files = paths.iter();
             let files = files.filter(|path| typescript_file::is_typescript(path));
+            let mut package_jsons = repository.package_jsons.iter();
+            let package_json = package_jsons.find(|file| file.path == dir.join("package.json"));
             found.push(Self {
                 dir: DirInRepository::new(dir),
                 files: files.cloned().collect(),
                 config_dirs: find_dirs_with("tsconfig.json", &paths),
                 nested_dirs,
+                has_test_script: package_json
+                    .is_some_and(|file| package_json::has_test_script(&file.text)),
             });
         }
         found

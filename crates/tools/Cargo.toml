@@ -11,6 +11,7 @@ description = "Clippyなどのツールと、無効化コメントの検査を�
 [dependencies]
 proc-macro2.workspace = true
 repository.workspace = true
+serde_json.workspace = true
 syn.workspace = true
 thiserror.workspace = true
 

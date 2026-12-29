@@ -1,0 +1,14 @@
+{
+  "categories": { "correctness": "off" },
+  "jsPlugins": ["./conventions.js"],
+  "plugins": [],
+  "rules": {
+    "conventions/comment": "error",
+    "conventions/decimal-parsing": "error",
+    "conventions/inline-import-type": "error",
+    "conventions/misnamed-identifier": "error",
+    "conventions/nullable-alias": "error",
+    "conventions/private-identifier": "error",
+    "conventions/static-this": "error"
+  }
+}

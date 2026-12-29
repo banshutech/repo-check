@@ -7,9 +7,13 @@ pub fn build_check(project: &TypeScriptProject, name: &'static str, command: &st
     let program = command.split(' ').next().unwrap_or_default();
     let manifest = project.dir.as_path().join(Path::new("package.json"));
     let manifest = manifest.to_string_lossy().replace('\\', "/");
-    let check = Check::new(name, &project.dir, &format!("bun x --no-install {command}"));
+    let check = Check::new(
+        name,
+        &project.dir,
+        &format!("bun x --bun --no-install {command}"),
+    );
     check.with_required_tool(RequiredTool::new(
         &format!("{program}（{manifest} の依存）"),
-        &format!("bun x --no-install {program} --version"),
+        &format!("bun x --bun --no-install {program} --version"),
     ))
 }

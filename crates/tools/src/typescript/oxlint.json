@@ -1,9 +1,89 @@
 {
   "categories": { "correctness": "error" },
+  "overrides": [
+    {
+      "files": ["**/*.config.*", "**/*.d.{cts,mts,ts}"],
+      "rules": { "import/no-default-export": "off" }
+    },
+    {
+      "files": [
+        "**/*.{spec,test}.*",
+        "**/__tests__/**",
+        "**/test/**",
+        "**/tests/**"
+      ],
+      "rules": { "typescript/explicit-module-boundary-types": "off" }
+    }
+  ],
+  "plugins": ["eslint", "import", "oxc", "typescript", "unicorn"],
   "rules": {
-    "eqeqeq": "error",
+    "curly": ["error", "multi-line"],
+    "default-case": "error",
+    "default-case-last": "error",
+    "eqeqeq": ["error", "always", { "null": "ignore" }],
+    "func-style": ["error", "declaration", { "allowArrowFunctions": true }],
+    "guard-for-in": "error",
+    "import/no-default-export": "error",
+    "import/no-mutable-exports": "error",
+    "no-array-constructor": "error",
+    "no-empty": "error",
+    "no-extend-native": "error",
+    "no-fallthrough": "error",
+    "no-implicit-coercion": ["error", { "boolean": false }],
+    "no-multi-str": "error",
+    "no-new-func": "error",
+    "no-new-wrappers": "error",
+    "no-object-constructor": "error",
+    "no-useless-constructor": "error",
+    "no-var": "error",
+    "one-var": ["error", "never"],
+    "oxc/no-const-enum": "error",
+    "prefer-arrow-callback": "error",
+    "prefer-const": ["error", { "destructuring": "all" }],
+    "prefer-rest-params": "error",
+    "prefer-spread": "error",
+    "typescript/array-type": ["error", { "default": "array-simple" }],
+    "typescript/consistent-type-assertions": [
+      "error",
+      { "assertionStyle": "as", "objectLiteralTypeAssertions": "never" }
+    ],
+    "typescript/consistent-type-definitions": ["error", "interface"],
+    "typescript/consistent-type-exports": "error",
+    "typescript/explicit-member-accessibility": [
+      "error",
+      {
+        "accessibility": "no-public",
+        "overrides": { "parameterProperties": "off" }
+      }
+    ],
+    "typescript/explicit-module-boundary-types": "error",
+    "typescript/no-empty-object-type": [
+      "error",
+      { "allowInterfaces": "always" }
+    ],
     "typescript/no-explicit-any": "error",
+    "typescript/no-extraneous-class": [
+      "error",
+      {
+        "allowConstructorOnly": true,
+        "allowEmpty": true,
+        "allowWithDecorator": true
+      }
+    ],
+    "typescript/no-inferrable-types": "error",
     "typescript/no-misused-promises": "error",
-    "typescript/switch-exhaustiveness-check": "error"
+    "typescript/no-namespace": ["error", { "allowDeclarations": true }],
+    "typescript/no-require-imports": "error",
+    "typescript/only-throw-error": "error",
+    "typescript/parameter-properties": [
+      "error",
+      { "prefer": "parameter-property" }
+    ],
+    "typescript/prefer-promise-reject-errors": "error",
+    "typescript/prefer-readonly": "error",
+    "unicorn/new-for-builtins": "error",
+    "unicorn/prefer-set-size": "off",
+    "unicorn/prefer-string-starts-ends-with": "off",
+    "unicorn/throw-new-error": "error"
   }
 }

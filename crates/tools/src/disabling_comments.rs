@@ -9,13 +9,7 @@ use std::path::{Path, PathBuf};
 
 const RUFF_MARKS: &[&str] = &["fmt:", "isort:", "ruff: isort:", "yapf:"];
 
-const TYPESCRIPT_MARKS: &[&str] = &[
-    "@ts-expect-error",
-    "@ts-ignore",
-    "@ts-nocheck",
-    "eslint-disable",
-    "oxlint-disable",
-];
+const OXLINT_MARKS: &[&str] = &["eslint-disable", "oxlint-disable"];
 
 const SHELLCHECK: Comments = Comments {
     starts: &["#"],
@@ -29,7 +23,7 @@ const NOTEBOOK: Comments = Comments {
 
 const TYPESCRIPT: Comments = Comments {
     starts: &["//", "*"],
-    is_disabling: disables_a_typescript_tool,
+    is_disabling: disables_oxlint,
 };
 
 #[derive(Clone, Copy)]
@@ -91,11 +85,9 @@ fn disables_ruff(comment: &str) -> bool {
     RUFF_MARKS.iter().any(|mark| comment.starts_with(mark))
 }
 
-fn disables_a_typescript_tool(comment: &str) -> bool {
+fn disables_oxlint(comment: &str) -> bool {
     let comment = comment.trim_start_matches(['/', ' ']);
-    TYPESCRIPT_MARKS
-        .iter()
-        .any(|mark| comment.starts_with(mark))
+    OXLINT_MARKS.iter().any(|mark| comment.starts_with(mark))
 }
 
 fn disables_shellcheck(comment: &str) -> bool {
@@ -134,12 +126,12 @@ mod tests {
 
     #[test]
     fn typescript_has_its_own_comments() {
-        let text = "// @ts-ignore\n/// @ts-expect-error: x\n/* eslint-disable */\n";
+        let text = "// oxlint-disable\n/// eslint-disable x\n/* eslint-disable */\n";
         let found = find_lines(TYPESCRIPT, text);
         assert_eq!(found, [1, 2, 3].map(LineNumber::new));
-        let text = "/**\n * @ts-nocheck\n */\na(); // oxlint-disable-line\n";
+        let text = "/**\n * oxlint-disable\n */\na(); // oxlint-disable-line\n";
         assert_eq!(find_lines(TYPESCRIPT, text), [2, 4].map(LineNumber::new));
-        let text = "// about @ts-ignore\nconst a = 2 * b; # @ts-ignore\n";
+        let text = "// about oxlint-disable\nconst a = 2 * b; # oxlint-disable\n";
         assert!(find_lines(TYPESCRIPT, text).is_empty());
     }
 

@@ -1,6 +1,11 @@
 mod bun;
 pub mod checks;
+mod conventions;
+mod ignore_file;
+mod oxfmt;
 mod oxlint;
+mod package_json;
+mod test_script;
 mod tsc;
 mod typescript_file;
 pub mod typescript_project;

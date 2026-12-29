@@ -33,13 +33,18 @@ mod tests {
             "basedpyright-1-py.json",
             "basedpyright.json",
             "clippy.toml",
+            "conventions.js",
+            "conventions.json",
             "conventions.py",
+            "conventions.ts",
             "deny.toml",
+            "oxfmt.json",
             "oxlint.json",
             "ruff-1-py/files.txt",
             "ruff-1-py/pyproject.toml",
             "ruff.toml",
             "rustfmt.toml",
+            "typescript-ignore",
         ];
         assert_eq!(names, expected);
         let deny = files.iter().find(|file| file.name == "deny.toml");

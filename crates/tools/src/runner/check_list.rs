@@ -92,6 +92,7 @@ mod tests {
             "cargo-machete",
             "clippy",
             "gitleaks",
+            "oxfmt（package.json の依存）",
             "oxlint（package.json の依存）",
             "pytest（pyproject.toml の依存）",
             "ruff（pyproject.toml の依存）",
