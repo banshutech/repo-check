@@ -20,6 +20,10 @@ runs:
       if: hashFiles('**/pyproject.toml') != ''
       uses: astral-sh/setup-uv@v10.4.2
 
+    - name: TypeScript tools
+      if: hashFiles('**/bun.lock') != ''
+      uses: oven-sh/setup-bun@v2
+
     - name: Go tools
       run: |
         go install github.com/zricethezav/gitleaks/v8@v8.30.1

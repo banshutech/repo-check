@@ -1,5 +1,5 @@
 use crate::definition::check::Check;
-use crate::{github_actions, gitleaks, python, rust};
+use crate::{github_actions, gitleaks, python, rust, typescript};
 use repository::Repository;
 
 pub fn list_checks(repository: &Repository) -> Vec<Check> {
@@ -7,6 +7,7 @@ pub fn list_checks(repository: &Repository) -> Vec<Check> {
     checks.push(gitleaks::check());
     checks.extend(github_actions::check(repository));
     checks.extend(python::checks::list_checks(repository));
+    checks.extend(typescript::checks::list_checks(repository));
     checks.extend(rust::checks::list_checks(repository));
     checks
 }
@@ -59,6 +60,7 @@ mod tests {
         assert_eq!(programs(".github/workflows/README.md"), [""; 0]);
         assert_eq!(programs(".github/workflows/ci.yml"), ["actionlint"]);
         assert_eq!(programs("scripts/pyproject.toml"), [""; 0]);
+        assert_eq!(programs("a.ts"), [""; 0]);
         assert_eq!(programs("src/lib.rs"), ["cargo"]);
         assert_eq!(programs("a/Cargo.toml"), ["cargo"]);
     }
@@ -72,6 +74,9 @@ mod tests {
             # file: .github/workflows/ci.yml
             # file: pyproject.toml
             # file: a.py
+            # file: bun.lock
+            # file: tsconfig.json
+            # file: a.ts
         "#;
         let checks = list_checks(&sample_repository::parse(files));
         let tools = checks.iter().flat_map(|check| &check.required_tools);
@@ -81,15 +86,18 @@ mod tests {
         let expected = [
             "actionlint",
             "basedpyright（pyproject.toml の依存）",
+            "bun",
             "cargo",
             "cargo-deny",
             "cargo-machete",
             "clippy",
             "gitleaks",
+            "oxlint（package.json の依存）",
             "pytest（pyproject.toml の依存）",
             "ruff（pyproject.toml の依存）",
             "rustfmt",
             "shellcheck",
+            "tsc（package.json の依存）",
             "uv",
         ];
         assert_eq!(names, expected);

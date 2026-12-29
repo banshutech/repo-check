@@ -19,7 +19,14 @@ winget install astral-sh.uv
 uv add --dev ruff basedpyright pytest
 ```
 
-`Cargo.lock` と `uv.lock` は、コミットしておいてください。
+TypeScript のリポジトリを検査するときは、[Bun](https://bun.sh/) をインストールしてください。また、`typescript`、`oxlint`、`oxlint-tsgolint` を、プロジェクトの依存に追加してください。
+
+```pwsh
+winget install Oven-sh.Bun
+bun add --dev typescript oxlint oxlint-tsgolint
+```
+
+`Cargo.lock`、`uv.lock`、`bun.lock` は、コミットしておいてください。
 
 ## 使い方
 
@@ -73,6 +80,9 @@ jobs:
 | Python         | 整形、[lint](crates/tools/src/python/ruff.toml)                                                                            | `ruff`                     |
 | Python         | [型](crates/tools/src/python/basedpyright.json)                                                                            | `basedpyright`             |
 | Python         | テスト                                                                                                                     | `pytest`                   |
+| TypeScript     | 型                                                                                                                         | `tsc`                      |
+| TypeScript     | [lint](crates/tools/src/typescript/oxlint.json)                                                                            | `oxlint`                   |
+| TypeScript     | [無効化コメント](crates/tools/src/disabling_comments.rs)                                                                   | `repo-check`               |
 
 - ツールの設定（`rustfmt.toml`、`clippy.toml`、`pyproject.toml` の `[tool.ruff]` など）は使わず、どのリポジトリも同じ設定で検査します。`RUSTFLAGS` や `PYTEST_ADDOPTS` のように、検査の結果を変える[環境変数](crates/tools/src/runner/process.rs)も無視します。
 - 秘密情報は、現在のファイルだけを検査します。過去のコミットは検査しません。zip などの圧縮ファイルは、中も1段だけ検査します。
@@ -83,6 +93,8 @@ jobs:
 - パッケージ名とライブラリ名が違う依存は、`Cargo.toml` の `[package.metadata.cargo-machete]` に `renamed = { rustls-webpki = "webpki" }` のように書くと、未使用と間違われません。
 - ワークフローの `runs-on` の名前は検査しません。セルフホストランナーの名前と打ち間違いを区別できないためです。
 - Python は、`pyproject.toml` があるフォルダの中だけを検査します。ノートブックは、整形と lint だけを検査します。Python 3.10 以降が必要です。
+- TypeScript は、`bun.lock` があるフォルダの中だけを検査します。型は `tsconfig.json` ごとに検査するので、別の名前の設定にしか含まれないファイルの型は検査しません。JavaScript は検査しません。
+- TypeScript の依存は、先に `bun install` でインストールしておいてください。GitHub Actions では、`repo-check` の前に `bun install --frozen-lockfile` を実行してください。
 
 ## ライセンス
 

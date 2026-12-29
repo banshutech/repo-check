@@ -12,3 +12,4 @@ mod runner;
 mod rust;
 #[cfg(test)]
 mod sample_repository;
+mod typescript;

@@ -1,10 +1,11 @@
 use crate::definition::generated_file::GeneratedFile;
-use crate::{github_actions, python, rust};
+use crate::{github_actions, python, rust, typescript};
 use repository::Repository;
 
 pub fn list_generated_files(repository: &Repository) -> Vec<GeneratedFile> {
     let mut files = vec![github_actions::no_settings()];
     files.extend(python::checks::list_generated_files(repository));
+    files.extend(typescript::checks::list_generated_files());
     files.extend(rust::checks::list_generated_files(repository));
     files
 }
@@ -34,6 +35,7 @@ mod tests {
             "clippy.toml",
             "conventions.py",
             "deny.toml",
+            "oxlint.json",
             "ruff-1-py/files.txt",
             "ruff-1-py/pyproject.toml",
             "ruff.toml",

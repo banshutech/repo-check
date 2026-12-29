@@ -1,0 +1,9 @@
+{
+  "categories": { "correctness": "error" },
+  "rules": {
+    "eqeqeq": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/switch-exhaustiveness-check": "error"
+  }
+}
