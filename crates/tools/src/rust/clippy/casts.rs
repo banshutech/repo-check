@@ -1,6 +1,6 @@
 use super::const_lines::ConstLines;
+use super::lint_scope::LintScope;
 use crate::definition::check::{Check, Outcome, SuccessCondition};
-use crate::definition::dir_in_repository::DirInRepository;
 use crate::definition::scratch_dir;
 use repository::LineNumber;
 use std::fs;
@@ -11,11 +11,12 @@ const LINTS: &str = "-- --cap-lints warn \
                      --warn clippy::cast_possible_truncation \
                      --warn clippy::cast_possible_wrap --warn clippy::cast_sign_loss";
 
-pub fn check(dir: &DirInRepository) -> Check {
-    let command = "cargo clippy --workspace --all-targets --all-features --locked";
-    let target = dir.path_to(scratch_dir::PATH);
-    let output = format!("--target-dir {target}/casts --message-format short --color never");
-    let check = Check::new("整数の型変換", dir, &format!("{command} {output}"));
+pub fn check(scope: &LintScope<'_>) -> Check {
+    let code = scope.select_all_code();
+    let command = format!("cargo clippy {code} --all-features --locked");
+    let target_dir = scope.dir.path_to(scratch_dir::PATH);
+    let output = format!("--target-dir {target_dir}/casts --message-format short --color never");
+    let check = Check::new("整数の型変換", &scope.dir, &format!("{command} {output}"));
     let check = check.with_variable("CARGO_BUILD_WARNINGS", "warn".to_owned());
     Check {
         success_condition: SuccessCondition::Judge(judge),

@@ -1,20 +1,32 @@
+use super::lint_scope::LintScope;
 use super::{casts, lints};
 use crate::definition::check::Check;
-use crate::definition::dir_in_repository::DirInRepository;
 use crate::definition::generated_file::GeneratedFile;
 use crate::definition::required_tool::RequiredTool;
 use crate::definition::scratch_dir;
-use repository::{Manifest, Workspace, test_names};
+use repository::{Manifest, Repository, test_names};
 
-pub fn list_checks(workspace: &Workspace<'_>) -> Vec<Check> {
-    let dir = DirInRepository::of_workspace(workspace);
-    let mut checks = vec![all_code_check(&dir)];
-    checks.extend(production_check(workspace, &dir));
-    checks.push(casts::check(&dir));
+pub fn list_checks(repository: &Repository) -> Vec<Check> {
+    let scopes = LintScope::find_all(repository);
+    scopes.iter().flat_map(list_checks_in).collect()
+}
+
+fn list_checks_in(scope: &LintScope<'_>) -> Vec<Check> {
+    let mut checks = vec![all_code_check(scope)];
+    checks.extend(production_check(scope));
+    checks.push(casts::check(scope));
     let clippy = RequiredTool::new("clippy", "cargo clippy --version");
     let complete = |check: Check| {
-        let check = check.needing_build();
-        check.with_required_tool(clippy.clone())
+        let check = check.needing_build().with_required_tool(clippy.clone());
+        match scope.target {
+            Some(target) => Check {
+                target: Some(target.to_owned()),
+                ..check
+                    .with_argument("--target".to_owned())
+                    .with_argument(target.to_owned())
+            },
+            None => check,
+        }
     };
     checks.into_iter().map(complete).collect()
 }
@@ -23,29 +35,23 @@ pub fn settings() -> GeneratedFile {
     GeneratedFile::new("clippy.toml", include_str!("clippy.toml"))
 }
 
-fn all_code_check(dir: &DirInRepository) -> Check {
-    let command = "cargo clippy --workspace --all-targets --all-features --locked";
-    let command = format!("{command} --target-dir {}", dir.path_to("target"));
-    with_lints(lints::ALL_CODE, Check::new("lint", dir, &command))
+fn all_code_check(scope: &LintScope<'_>) -> Check {
+    let code = scope.select_all_code();
+    let target_dir = scope.dir.path_to("target");
+    let command = format!("cargo clippy {code} --all-features --locked --target-dir {target_dir}");
+    with_lints(lints::ALL_CODE, Check::new("lint", &scope.dir, &command))
 }
 
-fn production_check(workspace: &Workspace<'_>, dir: &DirInRepository) -> Option<Check> {
-    let packages = workspace.packages.iter().copied();
-    let (testing, production): (Vec<&Manifest>, Vec<&Manifest>) =
-        packages.partition(|manifest| test_names::is_test_dir(&manifest.file.dir));
+fn production_check(scope: &LintScope<'_>) -> Option<Check> {
+    let production = scope.production();
     if production.is_empty() {
         return None;
     }
-    let target = dir.path_to(scratch_dir::PATH);
-    let mut command = format!("cargo clippy --workspace --locked --target-dir {target}");
-    let excluded = testing
-        .iter()
-        .filter_map(|manifest| manifest.package_name());
-    for name in excluded {
-        command.push_str(&format!(" --exclude {name}"));
-    }
-    command.push_str(&select_features(&production));
-    let check = Check::new("lint（本番コード）", dir, &command);
+    let code = scope.select_production();
+    let features = select_features(&production);
+    let target_dir = scope.dir.path_to(scratch_dir::PATH);
+    let command = format!("cargo clippy {code}{features} --locked --target-dir {target_dir}");
+    let check = Check::new("lint（本番コード）", &scope.dir, &command);
     Some(with_lints(lints::PRODUCTION, check))
 }
 
@@ -89,18 +95,45 @@ mod tests {
 
     fn options(files: &str) -> String {
         let repository = sample_repository::parse(files);
-        let check = production_check(&repository.workspaces()[0], &DirInRepository::root());
+        let check = production_check(&LintScope::find_all(&repository)[0]);
         let command = check.expect("there is production code").arguments.join(" ");
-        let expected = "clippy --workspace --locked --target-dir target/repo-check";
-        let options = command.strip_prefix(expected);
+        let options = command.strip_prefix("clippy --workspace");
+        let options = options
+            .and_then(|options| options.strip_suffix(" --locked --target-dir target/repo-check"));
         options.expect("the command is known").to_owned()
     }
 
     #[test]
     fn every_listed_lint_is_denied() {
-        let arguments = all_code_check(&DirInRepository::root()).omitted_arguments;
+        let repository = sample_repository::parse("# file: Cargo.toml\n[package]\n");
+        let arguments = all_code_check(&LintScope::find_all(&repository)[0]).omitted_arguments;
         let is_denied = |lint: &&str| arguments.windows(2).any(|pair| pair == ["--deny", lint]);
         assert!(lints::ALL_CODE.iter().all(is_denied), "{arguments:?}");
+    }
+
+    #[test]
+    fn checks_for_a_target_name_it_in_the_command() {
+        let files = r#"
+            # file: rust-toolchain.toml
+            [toolchain]
+            targets = ["thumbv7em-none-eabihf", "aarch64-unknown-linux-gnu"]
+            # file: Cargo.toml
+            [package]
+            name = "a"
+            # file: src/lib.rs
+            #![no_std]
+        "#;
+        let checks = list_checks(&sample_repository::parse(files));
+        let targets = checks.iter().map(|check| {
+            let mut arguments = check.arguments.iter();
+            arguments.find(|argument| *argument == "--target")?;
+            arguments.next().map(String::as_str)
+        });
+        let targets: Vec<Option<&str>> = targets.collect();
+        let mcu = Some("thumbv7em-none-eabihf");
+        let linux = Some("aarch64-unknown-linux-gnu");
+        let expected = [None, None, None, mcu, mcu, mcu, linux, linux, linux];
+        assert_eq!(targets, expected);
     }
 
     #[test]
@@ -138,7 +171,7 @@ mod tests {
             [workspace]
         "#;
         let repository = sample_repository::parse(files);
-        let commands = list_checks(&repository.workspaces()[0]).into_iter();
+        let commands = list_checks(&repository).into_iter();
         let names: Vec<&str> = commands.map(|check| check.name).collect();
         assert_eq!(names, ["lint", "整数の型変換"]);
     }

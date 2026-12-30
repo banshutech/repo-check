@@ -8,6 +8,7 @@ use std::process::Output;
 pub struct Check {
     pub name: &'static str,
     pub dir: DirInRepository,
+    pub target: Option<String>,
     pub program: String,
     pub arguments: Vec<String>,
     pub omitted_arguments: Vec<String>,
@@ -43,6 +44,7 @@ impl Check {
         Self {
             name,
             dir: dir.clone(),
+            target: None,
             program: program.to_owned(),
             arguments: split_arguments(arguments),
             omitted_arguments: Vec::new(),
@@ -81,11 +83,14 @@ impl Check {
     }
 
     pub fn title(&self) -> String {
-        if self.dir.is_root() {
-            self.name.to_owned()
-        } else {
-            format!("{}（{}）", self.name, self.dir.as_path().display())
+        let mut title = self.name.to_owned();
+        if !self.dir.is_root() {
+            title.push_str(&format!("（{}）", self.dir.as_path().display()));
         }
+        if let Some(target) = &self.target {
+            title.push_str(&format!("（{target}）"));
+        }
+        title
     }
 
     pub fn shown_command(&self) -> String {
@@ -129,5 +134,14 @@ mod tests {
             |dir: &str| Check::new("lint", &DirInRepository::new(Path::new(dir)), "").title();
         assert_eq!(title(""), "lint");
         assert_eq!(title("b"), "lint（b）");
+    }
+
+    #[test]
+    fn a_title_names_a_target() {
+        let check = Check {
+            target: Some("thumbv7em-none-eabihf".to_owned()),
+            ..Check::new("lint", &DirInRepository::root(), "")
+        };
+        assert_eq!(check.title(), "lint（thumbv7em-none-eabihf）");
     }
 }

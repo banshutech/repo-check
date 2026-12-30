@@ -96,6 +96,8 @@ TypeScript のリポジトリでは、`repo-check` の前に `bun install --froz
 - Python は `pyproject.toml` があるフォルダの中だけを、TypeScript は `bun.lock` があるフォルダの中だけを検査します。
 - 過去のコミットに含まれる秘密情報と、JavaScript のコードは検査しません。
 - ルートのワークスペースに含まれない Rust のパッケージは、ビルドとテストを実行しません。
+- ルートの `rust-toolchain.toml` の `targets` に書いたターゲット向けのコードも、`cargo clippy` で検査します。対象はルートのワークスペースだけで、ビルドとテストは実行しません。
+- `thumbv7em-none-eabihf` のように標準ライブラリ（`std`）がないターゲットでは、`#![no_std]` を付けたライブラリだけを検査します。
 
 ## 開発
 

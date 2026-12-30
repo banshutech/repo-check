@@ -10,6 +10,7 @@ pub struct Repository {
     pub rust_files: BTreeMap<PathBuf, TextFile>,
     pub manifests: Vec<Manifest>,
     pub cargo_configs: Vec<TomlFile>,
+    pub rust_toolchain: Option<TomlFile>,
     pub python_projects: Vec<TomlFile>,
     pub package_jsons: Vec<TextFile>,
     pub non_utf8_files: Vec<PathBuf>,
@@ -70,6 +71,9 @@ impl Repository {
                 Ok(file) if file_names::is_cargo_config(&file.path) => {
                     self.cargo_configs.push(file);
                 }
+                Ok(file) if file_names::is_root_rust_toolchain(&file.path) => {
+                    self.rust_toolchain = Some(file);
+                }
                 Ok(file) => self.python_projects.push(file),
                 Err(error) => self.toml_syntax_errors.push(error),
             }
@@ -109,6 +113,7 @@ mod tests {
             "README.md",
             "package.json",
             "pyproject.toml",
+            "rust-toolchain.toml",
         ] {
             testing::write_file(root, path, "");
         }
@@ -122,15 +127,17 @@ mod tests {
             "old.rs",
             "package.json",
             "pyproject.toml",
+            "rust-toolchain.toml",
             "src/lib.rs",
         ];
         assert_eq!(repository.paths, expected.map(PathBuf::from));
         assert_eq!(repository.rust_files.len(), 1);
         assert_eq!(repository.manifests.len(), 1);
         assert_eq!(repository.cargo_configs.len(), 1);
+        assert!(repository.rust_toolchain.is_some());
         assert_eq!(repository.python_projects.len(), 1);
         assert_eq!(repository.package_jsons.len(), 1);
-        assert_eq!(repository.count_checked_files(), 5);
+        assert_eq!(repository.count_checked_files(), 6);
         assert_eq!(repository.non_utf8_files, [PathBuf::from("old.rs")]);
     }
 
