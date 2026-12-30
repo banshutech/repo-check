@@ -23,7 +23,9 @@ pub fn run(check: &Check, root: &Path) -> Result<Outcome, Error> {
         source,
     };
     let mut command = build_command(&check.program, check, root).map_err(start_error)?;
-    command.args(&check.arguments).args(&check.lint_arguments);
+    command
+        .args(&check.arguments)
+        .args(&check.omitted_arguments);
     match check.success_condition {
         SuccessCondition::ExitCodes(successes) => {
             let status = command.status().map_err(start_error)?;

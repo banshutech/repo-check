@@ -50,12 +50,12 @@ fn production_check(workspace: &Workspace<'_>, dir: &DirInRepository) -> Option<
 }
 
 fn with_lints(lints: &[&str], check: Check) -> Check {
-    let mut check = check.with_lint_arguments("-- --deny warnings");
+    let mut check = check.with_omitted_arguments("-- --deny warnings");
     for lint in lints {
-        check = check.with_lint_arguments(&format!("--deny {lint}"));
+        check = check.with_omitted_arguments(&format!("--deny {lint}"));
     }
     for lint in lints::ALLOWED {
-        check = check.with_lint_arguments(&format!("--allow {lint}"));
+        check = check.with_omitted_arguments(&format!("--allow {lint}"));
     }
     check
 }
@@ -98,7 +98,7 @@ mod tests {
 
     #[test]
     fn every_listed_lint_is_denied() {
-        let arguments = all_code_check(&DirInRepository::root()).lint_arguments;
+        let arguments = all_code_check(&DirInRepository::root()).omitted_arguments;
         let is_denied = |lint: &&str| arguments.windows(2).any(|pair| pair == ["--deny", lint]);
         assert!(lints::ALL_CODE.iter().all(is_denied), "{arguments:?}");
     }

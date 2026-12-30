@@ -16,7 +16,7 @@ pub fn list_checks(project: &TypeScriptProject) -> Vec<Check> {
         let config = project.path_from_project(&dir.join("tsconfig.json"));
         bun::build_check(project, "TypeScript の型", "tsc --noEmit --project")
             .with_argument(config)
-            .with_lint_arguments(STRICT_OPTIONS)
+            .with_omitted_arguments(STRICT_OPTIONS)
     });
     checks.collect()
 }
@@ -40,6 +40,6 @@ mod tests {
         let configs = checks.iter().filter_map(|check| check.arguments.last());
         let configs: Vec<&str> = configs.map(String::as_str).collect();
         assert_eq!(configs, ["b c/tsconfig.json", "tsconfig.json"]);
-        assert!(checks[0].lint_arguments.contains(&"--strict".to_owned()));
+        assert!(checks[0].omitted_arguments.contains(&"--strict".to_owned()));
     }
 }

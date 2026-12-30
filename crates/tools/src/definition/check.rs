@@ -10,7 +10,7 @@ pub struct Check {
     pub dir: DirInRepository,
     pub program: String,
     pub arguments: Vec<String>,
-    pub lint_arguments: Vec<String>,
+    pub omitted_arguments: Vec<String>,
     pub build_role: BuildRole,
     pub success_condition: SuccessCondition,
     pub variables: Vec<EnvironmentVariable>,
@@ -45,7 +45,7 @@ impl Check {
             dir: dir.clone(),
             program: program.to_owned(),
             arguments: split_arguments(arguments),
-            lint_arguments: Vec::new(),
+            omitted_arguments: Vec::new(),
             build_role: BuildRole::Independent,
             success_condition: SuccessCondition::ExitCodes(&[0]),
             variables: Vec::new(),
@@ -58,8 +58,8 @@ impl Check {
         self
     }
 
-    pub fn with_lint_arguments(mut self, arguments: &str) -> Self {
-        self.lint_arguments.extend(split_arguments(arguments));
+    pub fn with_omitted_arguments(mut self, arguments: &str) -> Self {
+        self.omitted_arguments.extend(split_arguments(arguments));
         self
     }
 
@@ -113,10 +113,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_shown_command_can_be_copied_without_lints() {
+    fn the_shown_command_leaves_out_omitted_arguments() {
         let check = Check::new("test", &DirInRepository::root(), "cargo clippy --locked");
-        let check = check.with_lint_arguments("-- --deny  warnings");
-        assert_eq!(check.lint_arguments, ["--", "--deny", "warnings"]);
+        let check = check.with_omitted_arguments("-- --deny  warnings");
+        assert_eq!(check.omitted_arguments, ["--", "--deny", "warnings"]);
         assert_eq!(check.shown_command(), "cargo clippy --locked");
         let check = Check::new("test", &DirInRepository::root(), "actionlint -ignore");
         let check = check.with_argument("a b".to_owned());

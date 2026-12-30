@@ -18,8 +18,8 @@ pub fn describe_start(check: &Check, is_colored: bool) -> String {
     if is_colored {
         heading = format!("{BOLD_CYAN}{heading}{RESET}");
     }
-    if !check.lint_arguments.is_empty() {
-        heading.push_str(" （lint の指定は省略）");
+    if !check.omitted_arguments.is_empty() {
+        heading.push_str(" （オプションの一部は省略）");
     }
     format!("{heading}\n$ {}", check.shown_command())
 }
@@ -48,9 +48,9 @@ mod tests {
     }
 
     #[test]
-    fn the_heading_says_that_lints_are_left_out() {
-        let check = check().with_lint_arguments("-- --deny warnings");
-        let expected = "[lint] （lint の指定は省略）\n$ cargo clippy --locked";
+    fn the_heading_says_that_options_are_omitted() {
+        let check = check().with_omitted_arguments("-- --deny warnings");
+        let expected = "[lint] （オプションの一部は省略）\n$ cargo clippy --locked";
         assert_eq!(describe_start(&check, false), expected);
     }
 

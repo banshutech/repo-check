@@ -19,7 +19,7 @@ pub fn check(dir: &DirInRepository) -> Check {
     let check = check.with_variable("CARGO_BUILD_WARNINGS", "warn".to_owned());
     Check {
         success_condition: SuccessCondition::Judge(judge),
-        ..check.with_lint_arguments(LINTS)
+        ..check.with_omitted_arguments(LINTS)
     }
 }
 
