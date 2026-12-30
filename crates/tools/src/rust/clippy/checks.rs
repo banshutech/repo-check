@@ -26,7 +26,7 @@ pub fn settings() -> GeneratedFile {
 fn all_code_check(dir: &DirInRepository) -> Check {
     let command = "cargo clippy --workspace --all-targets --all-features --locked";
     let command = format!("{command} --target-dir {}", dir.path_to("target"));
-    deny(lints::ALL_CODE, Check::new("lint", dir, &command))
+    with_lints(lints::ALL_CODE, Check::new("lint", dir, &command))
 }
 
 fn production_check(workspace: &Workspace<'_>, dir: &DirInRepository) -> Option<Check> {
@@ -46,13 +46,16 @@ fn production_check(workspace: &Workspace<'_>, dir: &DirInRepository) -> Option<
     }
     command.push_str(&select_features(&production));
     let check = Check::new("lint（本番コード）", dir, &command);
-    Some(deny(lints::PRODUCTION, check))
+    Some(with_lints(lints::PRODUCTION, check))
 }
 
-fn deny(lints: &[&str], check: Check) -> Check {
+fn with_lints(lints: &[&str], check: Check) -> Check {
     let mut check = check.with_lint_arguments("-- --deny warnings");
     for lint in lints {
         check = check.with_lint_arguments(&format!("--deny {lint}"));
+    }
+    for lint in lints::ALLOWED {
+        check = check.with_lint_arguments(&format!("--allow {lint}"));
     }
     check
 }

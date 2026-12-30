@@ -139,6 +139,18 @@ fn every_check_shows_its_name_command_and_result() {
 }
 
 #[test]
+fn unsafe_code_needs_no_safety_comment() {
+    let code =
+        "#[must_use]\npub unsafe fn read(pointer: *const u8) -> u8 {\n    unsafe { *pointer }\n}\n";
+    let root = package(code);
+    testing::write_file(root.path(), ".gitignore", "/target\n");
+    lock(root.path());
+    let run = run(root.path(), &[]);
+    assert_eq!(run.failures(), [""; 0], "{}", run.stderr);
+    assert_eq!(run.code, Some(0));
+}
+
+#[test]
 fn settings_and_variables_do_not_hide_problems() {
     let secret = format!("gh{}", "p_x7Kq2LmN9vRt4WzY8bHc3JdF6sGa1PeU5oTi");
     let code = format!(

@@ -75,7 +75,6 @@ pub const ALL_CODE: &[&str] = &[
     "clippy::trait_duplication_in_bounds",
     "clippy::transmute_ptr_to_ptr",
     "clippy::transmute_undefined_repr",
-    "clippy::undocumented_unsafe_blocks",
     "clippy::unicode_not_nfc",
     "clippy::unnecessary_rest_pattern",
     "clippy::unnecessary_safety_comment",
@@ -93,6 +92,8 @@ pub const ALL_CODE: &[&str] = &[
     "clippy::wildcard_dependencies",
     "clippy::wildcard_enum_match_arm",
 ];
+
+pub const ALLOWED: &[&str] = &["clippy::missing_safety_doc"];
 
 pub const PRODUCTION: &[&str] = &[
     "dead_code_pub_in_binary",
