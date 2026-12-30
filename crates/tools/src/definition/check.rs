@@ -91,9 +91,6 @@ impl Check {
     pub fn shown_command(&self) -> String {
         let mut words = vec![self.program.clone()];
         words.extend(self.arguments.iter().map(|argument| quote(argument)));
-        if !self.lint_arguments.is_empty() {
-            words.push("（lint の指定は省略）".to_owned());
-        }
         words.join(" ")
     }
 }
@@ -116,12 +113,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_shown_command_says_that_lints_are_left_out() {
+    fn the_shown_command_can_be_copied_without_lints() {
         let check = Check::new("test", &DirInRepository::root(), "cargo clippy --locked");
         let check = check.with_lint_arguments("-- --deny  warnings");
         assert_eq!(check.lint_arguments, ["--", "--deny", "warnings"]);
-        let expected = "cargo clippy --locked （lint の指定は省略）";
-        assert_eq!(check.shown_command(), expected);
+        assert_eq!(check.shown_command(), "cargo clippy --locked");
         let check = Check::new("test", &DirInRepository::root(), "actionlint -ignore");
         let check = check.with_argument("a b".to_owned());
         assert_eq!(check.shown_command(), "actionlint -ignore \"a b\"");

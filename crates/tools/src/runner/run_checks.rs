@@ -1,18 +1,23 @@
-use super::{check_list, generated_file_list, process, scratch_files};
+use super::{check_list, generated_file_list, process, progress, scratch_files};
 use crate::definition::check::{BuildRole, Check, Outcome};
 use crate::{Error, disabling_comments};
 use repository::Repository;
 use std::io;
 use std::path::Path;
+use std::time::Instant;
 
 pub fn run_checks(root: &Path, repository: &Repository) -> Result<Vec<String>, Error> {
     let generated = generated_file_list::list_generated_files(repository);
     scratch_files::prepare(root, &generated, &repository.paths)?;
     let mut failures = check_disabling_comments(root, repository)?;
     let checks = check_list::list_checks(repository);
+    let is_colored = progress::can_show_color();
     failures.extend(run_in_order(&checks, &|check| {
-        eprintln!("\n[{}] {}", check.title(), check.shown_command());
-        process::run(check, root)
+        eprintln!("\n{}", progress::describe_start(check, is_colored));
+        let start = Instant::now();
+        let outcome = process::run(check, root)?;
+        eprintln!("{}", progress::describe_end(outcome, start.elapsed()));
+        Ok(outcome)
     })?);
     Ok(failures)
 }

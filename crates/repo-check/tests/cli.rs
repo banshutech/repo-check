@@ -124,6 +124,21 @@ fn a_repository_without_rust_exits_with_0() {
 }
 
 #[test]
+fn every_check_shows_its_name_command_and_result() {
+    let root = testing::create_repository();
+    testing::write_file(root.path(), "README.md", "# a\n");
+    let run = run(root.path(), &[]);
+    let count = |start: &str| {
+        let lines = run.stderr.lines();
+        lines.filter(|line| line.starts_with(start)).count()
+    };
+    assert_eq!(count("[秘密情報]"), 1, "{}", run.stderr);
+    assert_eq!(count("[Markdown の規約]"), 1, "{}", run.stderr);
+    assert_eq!(count("$ "), 2, "{}", run.stderr);
+    assert_eq!(count("→ 成功（"), 2, "{}", run.stderr);
+}
+
+#[test]
 fn settings_and_variables_do_not_hide_problems() {
     let secret = format!("gh{}", "p_x7Kq2LmN9vRt4WzY8bHc3JdF6sGa1PeU5oTi");
     let code = format!(
