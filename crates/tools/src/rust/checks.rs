@@ -16,16 +16,13 @@ pub fn list_checks(repository: &Repository) -> Vec<Check> {
     if !paths.any(|path| file_names::is_rust(path) || file_names::is_manifest(path)) {
         return Vec::new();
     }
-    let workspaces = repository.workspaces();
     let mut checks = vec![cargo_machete::check()];
-    for workspace in &workspaces {
+    for workspace in &repository.workspaces() {
         let dir = DirInRepository::of_workspace(workspace);
         checks.extend(cargo_deny::check::list_checks(&dir));
     }
     checks.push(cargo::build_root_workspace());
-    for workspace in &workspaces {
-        checks.extend(clippy::checks::list_checks(workspace));
-    }
+    checks.extend(clippy::checks::list_checks(repository));
     checks.push(cargo::document_root_workspace());
     checks.push(cargo::test_root_workspace());
     checks
