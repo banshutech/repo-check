@@ -25,7 +25,21 @@ pub fn list_checks(repository: &Repository) -> Vec<Check> {
     checks.extend(clippy::checks::list_checks(repository));
     checks.push(cargo::document_root_workspace());
     checks.push(cargo::test_root_workspace());
+    if has_extra_checks(repository) {
+        checks.push(cargo::run_extra_checks());
+    }
     checks
+}
+
+fn has_extra_checks(repository: &Repository) -> bool {
+    let workspaces = repository.workspaces();
+    let mut roots = workspaces.iter();
+    let Some(root) = roots.find(|workspace| DirInRepository::of_workspace(workspace).is_root())
+    else {
+        return false;
+    };
+    let mut names = root.packages.iter().map(|package| package.package_name());
+    names.any(|name| name == Some(cargo::EXTRA_CHECK_PACKAGE))
 }
 
 pub fn list_generated_files(repository: &Repository) -> Vec<GeneratedFile> {

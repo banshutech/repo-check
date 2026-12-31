@@ -66,7 +66,7 @@ TypeScript のリポジトリでは、`repo-check` の前に `bun install --froz
 <table>
 <tr><th>検査対象</th><th>検査内容</th><th>ツール</th></tr>
 <tr><td>共通</td><td>秘密情報</td><td><code>gitleaks</code></td></tr>
-<tr><td rowspan="10">Rust</td><td><a href="docs/rust-conventions.md">コーディング規約</a></td><td><code>repo-check</code></td></tr>
+<tr><td rowspan="11">Rust</td><td><a href="docs/rust-conventions.md">コーディング規約</a></td><td><code>repo-check</code></td></tr>
 <tr><td><a href="crates/tools/src/rust/rustfmt.rs">整形</a></td><td><code>cargo fmt</code></td></tr>
 <tr><td><a href="crates/tools/src/rust/clippy/lints.rs">lint、本番コードの lint</a>、<a href="crates/tools/src/rust/clippy/clippy.toml">使用禁止関数</a></td><td><code>cargo clippy</code></td></tr>
 <tr><td><a href="crates/tools/src/rust/clippy/casts.rs">整数の型変換</a></td><td><code>cargo clippy</code></td></tr>
@@ -76,6 +76,7 @@ TypeScript のリポジトリでは、`repo-check` の前に `bun install --froz
 <tr><td>脆弱性、<a href="crates/tools/src/rust/cargo_deny/deny.toml">ライセンス、取得元</a></td><td><code>cargo deny</code></td></tr>
 <tr><td>未使用の依存</td><td><code>cargo machete</code></td></tr>
 <tr><td>未使用の <code>workspace.dependencies</code></td><td><code>cargo deny</code></td></tr>
+<tr><td><a href="#リポジトリ固有の検査">リポジトリ固有の検査</a></td><td><code>cargo run</code></td></tr>
 <tr><td>Markdown</td><td><a href="docs/md-conventions.md">規約</a></td><td><code>rumdl</code></td></tr>
 <tr><td rowspan="2">GitHub Actions</td><td>ワークフロー</td><td><code>actionlint</code>、<code>shellcheck</code></td></tr>
 <tr><td><a href="crates/tools/src/disabling_comments.rs">無効化コメント</a></td><td><code>repo-check</code></td></tr>
@@ -98,6 +99,18 @@ TypeScript のリポジトリでは、`repo-check` の前に `bun install --froz
 - ルートのワークスペースに含まれない Rust のパッケージは、ビルドとテストを実行しません。
 - ルートの `rust-toolchain.toml` の `targets` に書いたターゲット向けのコードも、`cargo clippy` で検査します。対象はルートのワークスペースだけで、ビルドとテストは実行しません。
 - `thumbv7em-none-eabihf` のように標準ライブラリ（`std`）がないターゲットでは、`#![no_std]` を付けたライブラリだけを検査します。
+
+## リポジトリ固有の検査
+
+repo-check にない検査は、できるだけテストとして書いてください。
+
+組み込み向けのファームウェアのビルドのように、テストでは書きにくい検査は、ルートのワークスペースに `extra-repo-check` という名前のパッケージを置いて書きます。repo-check は、ほかの検査がすべて終わった後に、次のコマンドで実行します。ビルドに失敗した場合は実行しません。
+
+```pwsh
+cargo run --package extra-repo-check --all-features --locked
+```
+
+終了コードが 0 なら成功、それ以外なら失敗です。リポジトリのファイルは変更せず、問題を見つけたら 0 以外の終了コードで終わってください。`extra-repo-check` のコードも、ほかのパッケージと同じように検査します。
 
 ## 開発
 

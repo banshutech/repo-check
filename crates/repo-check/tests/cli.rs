@@ -116,6 +116,22 @@ fn a_repository_without_problems_exits_with_0() {
 }
 
 #[test]
+fn a_failure_of_the_extra_checks_is_listed() {
+    let root = package("pub const ONE: u8 = 1;\n");
+    let manifest = format!("{MANIFEST}\n[workspace]\nmembers = [\"extra-repo-check\"]\n");
+    testing::write_file(root.path(), "Cargo.toml", &manifest);
+    let extra = MANIFEST.replace("\"a\"", "\"extra-repo-check\"");
+    testing::write_file(root.path(), "extra-repo-check/Cargo.toml", &extra);
+    let main = "use std::process::ExitCode;\n\nfn main() -> ExitCode {\n    ExitCode::FAILURE\n}\n";
+    testing::write_file(root.path(), "extra-repo-check/src/main.rs", main);
+    testing::write_file(root.path(), ".gitignore", "/target\n");
+    lock(root.path());
+    let run = run(root.path(), &[]);
+    assert_eq!(run.failures(), ["- リポジトリ固有の検査"], "{}", run.stderr);
+    assert_eq!(run.code, Some(1));
+}
+
+#[test]
 fn a_repository_without_rust_exits_with_0() {
     let root = testing::create_repository();
     testing::write_file(root.path(), "README.md", "# a\n");
