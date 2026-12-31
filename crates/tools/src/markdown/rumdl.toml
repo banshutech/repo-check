@@ -4,7 +4,6 @@ enable = [
     "MD003",
     "MD009",
     "MD011",
-    "MD024",
     "MD025",
     "MD034",
     "MD040",
@@ -26,9 +25,6 @@ style = "atx"
 
 [MD009]
 br-spaces = 0
-
-[MD024]
-siblings-only = false
 
 [MD046]
 style = "fenced"
