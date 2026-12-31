@@ -22,6 +22,13 @@ await-holding-invalid-types = [
 disallowed-methods = [
     { path = "core::iter::Iterator::for_each", reason = "`for` ループを使用してください。" },
     { path = "std::panic::catch_unwind", reason = "パニックの原因を修正してください。" },
+    { path = "std::panic::resume_unwind", reason = "エラーを返してください。" },
+    { path = "std::process::abort", reason = "エラーを返してください。" },
+    { path = "core::option::Option::unwrap", reason = "エラーを返してください。" },
+    { path = "core::result::Result::unwrap", reason = "エラーを返してください。" },
+    { path = "core::option::Option::unwrap_unchecked", reason = "エラーを返してください。" },
+    { path = "core::result::Result::unwrap_unchecked", reason = "エラーを返してください。" },
+    { path = "core::hint::unreachable_unchecked", reason = "エラーを返してください。" },
     { path = "futures_util::future::FutureExt::catch_unwind", reason = "パニックの原因を修正してください。", allow-invalid = true },
     { path = "futures_util::stream::StreamExt::catch_unwind", reason = "パニックの原因を修正してください。", allow-invalid = true },
     { path = "std::sync::PoisonError::into_inner", reason = "ロック中に起きたパニックを無視せず、エラーとして扱ってください。" },
