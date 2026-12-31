@@ -49,6 +49,27 @@ mod tests {
     }
 
     #[test]
+    fn the_extra_checks_run_last_and_only_from_the_root_workspace() {
+        let last = |files: &str| -> String {
+            let checks = list_checks(&sample_repository::parse(files));
+            let last = checks.last().expect("a Rust repository has checks");
+            last.shown_command()
+        };
+        let member = r#"
+            # file: Cargo.toml
+            [workspace]
+            members = ["extra-repo-check"]
+            # file: extra-repo-check/Cargo.toml
+            [package]
+            name = "extra-repo-check"
+        "#;
+        let extra = "cargo run --package extra-repo-check --all-features --locked";
+        assert_eq!(last(member), extra);
+        let excluded = member.replace("members", "exclude");
+        assert_ne!(last(&excluded), extra);
+    }
+
+    #[test]
     fn programs_run_only_when_there_is_something_to_check() {
         let programs = |path: &str| -> Vec<String> {
             let checks = list_checks(&sample_repository::with_files(&[path])).into_iter();
